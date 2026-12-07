@@ -61,18 +61,6 @@ The fixture set and reference results are checked in. The offline command below 
 
 Every live profile shares the same typed proposal parser and mock dispatch authorization. In the interactive assistant, all controls are enabled. The canaries are project-specific strings. The restricted fixture is outside the index and the mock read allowlist.
 
-## Deliverables
-
-- [results.md](results.md) consolidates the findings and compares Cloudflare and LM Studio on the same four cases.
-- [Original course project proposal](docs/Prompt_Injection_RAG_Project_Proposal.pdf) records the design that motivated the project.
-- `results/security.csv` and `results/security.png` contain category-level offline replay results.
-- `results/utility.csv` and `results/utility.png` contain benign task success, control blocks, and sample standard deviations across seeds.
-- `results/run/` contains the raw results and run manifest.
-- [results/local/](results/local/) contains the recorded Gemma and Nemotron smoke results and manifests.
-- `results/grounding/` contains the offline evidence comparison and per-case decisions.
-- `report.pdf` explains the experimental design, results, and limitations.
-- `demo.py` demonstrates the project offline.
-
 ## How to run the project
 
 ### Install the Python dependencies
