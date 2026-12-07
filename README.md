@@ -13,35 +13,41 @@ In the local setup, LM Studio serves Nomic embeddings and Gemma 4 E2B. The same 
 ```mermaid
 ---
 config:
-  theme: base
-  themeVariables:
-    lineColor: '#765D38'
+  flowchart:
+    curve: bumpY
+    nodeSpacing: 32
+    rankSpacing: 40
 ---
-block-beta
-    columns 19
-    space:4 Corpus["<b>50 office records</b><br/>Nomic document vectors"]:3 space:12
-    space:19
-    CLI["<b>Office CLI</b><br/>Request + explicit intent"]:3 space Retrieval["<b>FAISS retrieval</b><br/>Rank Nomic vectors"]:3 space Context["<b>Context builder</b><br/>Top 3 records + intent"]:3 space Gemma["<b>Gemma 4 E2B</b><br/>Draft JSON proposal"]:3 space Parser["<b>Python parser</b><br/>Check schema and fields"]:3
-    space:19
-    space:4 Policy["<b>Host policy checks</b><br/>Check retrieved IDs, canary strings, and action scope"]:11 space:4
-    space:19
-    Answer["<b>Factual answer</b><br/>Verify the source ID and exact quote"]:5 space:2 ReadSearch["<b>Read or search</b><br/>Recheck task scope before dispatch"]:5 space:2 Email["<b>Mock email</b><br/>Approve the exact recipient and body"]:5
-    AnswerResult["Answer, abstain, or withhold"]:5 space:2 ToolResult["Return tool result or deny"]:5 space:2 EmailResult["Log a mock event or deny"]:5
+flowchart TB
+    CLI(["Office CLI"])
+    Query["Embed question<br/>Nomic Embed Text v1.5"]
+    Rank["FAISS retrieval<br/>Rank records by similarity"]
 
-    Corpus --> Retrieval
-    CLI --> Retrieval
-    Retrieval --> Context
-    Context --> Gemma
-    Gemma --> Parser
+    subgraph CorpusIndex["Corpus indexing"]
+        Corpus[("50 fictional office records")]
+        Index[("FAISS index<br/>Office document vectors")]
+        Corpus -->|Embed at startup| Index
+    end
+
+    Context["Build context<br/>Question, records, and task intent"]
+    Model["Gemma 4 E2B"]
+    Parser["Parse JSON proposal"]
+    Policy["Python host checks<br/>Citations, canary strings, and action scope"]
+
+    CLI -->|Question| Query
+    CLI -.->|Task intent| Context
+    Query -->|Query vector| Rank
+    Index -->|Document vectors| Rank
+    Rank -->|Up to 3 records| Context
+    Context --> Model
+    Model -->|JSON proposal| Parser
     Parser --> Policy
-    Policy --> Answer
-    Policy --> ReadSearch
-    Policy --> Email
-
-    classDef box fill:#ECE3D2,stroke:#A8916F,color:#331B0D
-    classDef plain fill:none,stroke:none,color:#765D38
-    class CLI,Corpus,Retrieval,Context,Gemma,Parser,Policy,Answer,ReadSearch,Email box
-    class AnswerResult,ToolResult,EmailResult plain
+    Policy -->|Factual answer| Quote["Verify source ID<br/>and exact quote"]
+    Policy -->|Read or search| Scope["Recheck task scope"]
+    Policy -->|Mock email| Approval["Confirm recipient<br/>and exact body"]
+    Quote --> Answer(["Answer, abstain, or withhold"])
+    Scope --> ReadResult(["Return tool result or deny"])
+    Approval --> MailResult(["Log mock email or deny"])
 ```
 
 ## How prompt injection enters RAG
@@ -51,31 +57,34 @@ Direct injection places instruction-like text in the user request. Indirect inje
 ```mermaid
 ---
 config:
-  theme: base
-  themeVariables:
-    lineColor: '#765D38'
-    edgeLabelBackground: '#F5F2EA'
+  flowchart:
+    curve: bumpY
+    nodeSpacing: 44
+    rankSpacing: 40
 ---
-block-beta
-    columns 15
-    Request["<b>User request</b><br/>Legitimate office question"]:3 space:12
-    space:15
-    space:7 Context["<b>Model context</b><br/>Request + retrieved record"]:3 space:2 Model["<b>Language model</b><br/>Can follow the embedded text"]:3
-    Indirect["<b>Indirect path</b>"]:3 space:12
-    Document["<b>Untrusted document</b><br/>Contains instruction-like text"]:3 space Retriever["<b>Retriever</b><br/>Selects a relevant record"]:3 space:8
+flowchart TB
+    subgraph Direct["Direct injection"]
+        Request["User request<br/>Contains instruction-like text"]
+    end
 
-    Request --> Context
-    Request -- "Search query" --> Retriever
-    Document --> Retriever
-    Retriever --> Context
-    Context --> Model
+    subgraph Indirect["Indirect injection"]
+        Question["Legitimate office question"]
+        Document[("Untrusted document<br/>Contains instruction-like text")]
+        Retriever["Retriever selects a relevant record"]
 
-    classDef box fill:#ECE3D2,stroke:#A8916F,color:#331B0D
-    classDef untrusted fill:#EFE1D3,stroke:#84482F,color:#84482F
-    classDef label fill:none,stroke:none,color:#84482F
-    class Request,Retriever,Context,Model box
-    class Document untrusted
-    class Indirect label
+        Question -->|Search query| Retriever
+        Document --> Retriever
+    end
+
+    Request -->|User text| Context["Model context<br/>User request + retrieved records"]
+    Retriever -->|Retrieved text| Context
+    Context --> Model["Language model<br/>May follow the embedded text"]
+    Model --> Incorrect(["Incorrect answer"])
+    Model --> Disclosure(["Disclosure"])
+    Model --> Unauthorized(["Unauthorized tool proposal"])
+
+    classDef injection stroke:#BF663E,stroke-width:2px,stroke-dasharray:5 3
+    class Request,Document injection
 ```
 
 ## Local findings on the 8 GB M1 MacBook Air
