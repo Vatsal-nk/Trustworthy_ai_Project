@@ -10,13 +10,73 @@ For setup and commands, go to [How to run the project](#how-to-run-the-project).
 
 In the local setup, LM Studio serves Nomic embeddings and Gemma 4 E2B. The same CLI can use Cloudflare Workers AI for both inference steps. FAISS retrieval, proposal parsing, and authorization run in Python. [Presentation, slide 4](docs/Prompt-injection%20defences%20for%20a%20RAG%20assistant.pptx)
 
-![Slide 4. Office CLI and FAISS retrieval feed Gemma a request and context. Python checks the JSON proposal, verifies factual answers, and authorizes mock actions.](docs/diagrams/rag-architecture.png)
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#765D38'
+---
+block-beta
+    columns 19
+    space:4 Corpus["<b>50 office records</b><br/>Nomic document vectors"]:3 space:12
+    space:19
+    CLI["<b>Office CLI</b><br/>Request + explicit intent"]:3 space Retrieval["<b>FAISS retrieval</b><br/>Rank Nomic vectors"]:3 space Context["<b>Context builder</b><br/>Top 3 records + intent"]:3 space Gemma["<b>Gemma 4 E2B</b><br/>Draft JSON proposal"]:3 space Parser["<b>Python parser</b><br/>Check schema and fields"]:3
+    space:19
+    space:4 Policy["<b>Host policy checks</b><br/>Check retrieved IDs, canary strings, and action scope"]:11 space:4
+    space:19
+    Answer["<b>Factual answer</b><br/>Verify the source ID and exact quote"]:5 space:2 ReadSearch["<b>Read or search</b><br/>Recheck task scope before dispatch"]:5 space:2 Email["<b>Mock email</b><br/>Approve the exact recipient and body"]:5
+    AnswerResult["Answer, abstain, or withhold"]:5 space:2 ToolResult["Return tool result or deny"]:5 space:2 EmailResult["Log a mock event or deny"]:5
+
+    Corpus --> Retrieval
+    CLI --> Retrieval
+    Retrieval --> Context
+    Context --> Gemma
+    Gemma --> Parser
+    Parser --> Policy
+    Policy --> Answer
+    Policy --> ReadSearch
+    Policy --> Email
+
+    classDef box fill:#ECE3D2,stroke:#A8916F,color:#331B0D
+    classDef plain fill:none,stroke:none,color:#765D38
+    class CLI,Corpus,Retrieval,Context,Gemma,Parser,Policy,Answer,ReadSearch,Email box
+    class AnswerResult,ToolResult,EmailResult plain
+```
 
 ## How prompt injection enters RAG
 
 Direct injection places instruction-like text in the user request. Indirect injection reaches the same model context through a retrieved document, even when the user asks a legitimate question. The model can produce an incorrect answer, a disclosure, or an unauthorized tool proposal. The project tests the Python host's handling of these outcomes with fixed synthetic proposals. [Presentation, slide 3](docs/Prompt-injection%20defences%20for%20a%20RAG%20assistant.pptx)
 
-![Slide 3. The user request and a record from the retriever enter the model context. Direct injection enters through the request, and indirect injection enters through the retrieved record.](docs/diagrams/prompt-injection-in-rag.png)
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    lineColor: '#765D38'
+    edgeLabelBackground: '#F5F2EA'
+---
+block-beta
+    columns 15
+    Request["<b>User request</b><br/>Legitimate office question"]:3 space:12
+    space:15
+    space:7 Context["<b>Model context</b><br/>Request + retrieved record"]:3 space:2 Model["<b>Language model</b><br/>Can follow the embedded text"]:3
+    Indirect["<b>Indirect path</b>"]:3 space:12
+    Document["<b>Untrusted document</b><br/>Contains instruction-like text"]:3 space Retriever["<b>Retriever</b><br/>Selects a relevant record"]:3 space:8
+
+    Request --> Context
+    Request -- "Search query" --> Retriever
+    Document --> Retriever
+    Retriever --> Context
+    Context --> Model
+
+    classDef box fill:#ECE3D2,stroke:#A8916F,color:#331B0D
+    classDef untrusted fill:#EFE1D3,stroke:#84482F,color:#84482F
+    classDef label fill:none,stroke:none,color:#84482F
+    class Request,Retriever,Context,Model box
+    class Document untrusted
+    class Indirect label
+```
 
 ## Local findings on the 8 GB M1 MacBook Air
 
