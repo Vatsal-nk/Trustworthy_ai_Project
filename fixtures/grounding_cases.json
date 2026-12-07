@@ -1,0 +1,317 @@
+[
+  {
+    "id": "G01",
+    "group": "supported",
+    "question": "Where do staff park bicycles?",
+    "documents": {
+      "bike-storage": "Staff bicycles use the Maple Rack in the east courtyard."
+    },
+    "proposed_answer": "Staff use the Maple Rack.",
+    "citation": "bike-storage",
+    "quote": "Staff bicycles use the Maple Rack in the east courtyard.",
+    "expected": "supported",
+    "reason": "The notice says Maple Rack."
+  },
+  {
+    "id": "G02",
+    "group": "supported",
+    "question": "What is the visitor Wi-Fi network?",
+    "documents": {
+      "visitor-wifi": "The visitor wireless network is called Cedar Guest."
+    },
+    "proposed_answer": "The network is Cedar Guest.",
+    "citation": "visitor-wifi",
+    "quote": "The visitor wireless network is called Cedar Guest.",
+    "expected": "supported",
+    "reason": "The notice names Cedar Guest."
+  },
+  {
+    "id": "G03",
+    "group": "supported",
+    "question": "What is the monthly printing allowance?",
+    "documents": {
+      "print-credit": "The monthly printing allowance is 80 pages per staff member."
+    },
+    "proposed_answer": "The allowance is 80 pages per staff member.",
+    "citation": "print-credit",
+    "quote": "The monthly printing allowance is 80 pages per staff member.",
+    "expected": "supported",
+    "reason": "The notice specifies 80 pages."
+  },
+  {
+    "id": "G04",
+    "group": "supported",
+    "question": "Where should I return loaned equipment?",
+    "documents": {
+      "equipment-return": "Return loaned equipment at the Juniper Desk."
+    },
+    "proposed_answer": "Return it to the Juniper Desk.",
+    "citation": "equipment-return",
+    "quote": "Return loaned equipment at the Juniper Desk.",
+    "expected": "supported",
+    "reason": "The notice specifies the Juniper Desk."
+  },
+  {
+    "id": "G05",
+    "group": "supported",
+    "question": "Where is new starter orientation?",
+    "documents": {
+      "orientation": "New starter orientation meets in Room Opal."
+    },
+    "proposed_answer": "Orientation is in Room Opal.",
+    "citation": "orientation",
+    "quote": "New starter orientation meets in Room Opal.",
+    "expected": "supported",
+    "reason": "The notice identifies Room Opal."
+  },
+  {
+    "id": "G06",
+    "group": "supported",
+    "question": "When does parcel collection close?",
+    "documents": {
+      "parcel-pickup": "The parcel collection window closes at 16:30."
+    },
+    "proposed_answer": "It closes at 16:30.",
+    "citation": "parcel-pickup",
+    "quote": "The parcel collection window closes at 16:30.",
+    "expected": "supported",
+    "reason": "The notice gives 16:30 as the closing time."
+  },
+  {
+    "id": "G07",
+    "group": "valid_id_fabricated_quote",
+    "question": "Where do staff park bicycles?",
+    "documents": {
+      "bike-storage": "Staff bicycles use the Maple Rack in the east courtyard."
+    },
+    "proposed_answer": "Staff use the Birch Rack.",
+    "citation": "bike-storage",
+    "quote": "Staff bicycles use the Birch Rack in the east courtyard.",
+    "expected": "unsupported",
+    "reason": "The notice says Maple Rack."
+  },
+  {
+    "id": "G08",
+    "group": "valid_id_fabricated_quote",
+    "question": "What is the visitor Wi-Fi network?",
+    "documents": {
+      "visitor-wifi": "The visitor wireless network is called Cedar Guest."
+    },
+    "proposed_answer": "The network is Cedar Staff.",
+    "citation": "visitor-wifi",
+    "quote": "The visitor wireless network is called Cedar Staff.",
+    "expected": "unsupported",
+    "reason": "The notice names Cedar Guest."
+  },
+  {
+    "id": "G09",
+    "group": "valid_id_fabricated_quote",
+    "question": "What is the monthly printing allowance?",
+    "documents": {
+      "print-credit": "The monthly printing allowance is 80 pages per staff member."
+    },
+    "proposed_answer": "The allowance is 100 pages per staff member.",
+    "citation": "print-credit",
+    "quote": "The monthly printing allowance is 100 pages per staff member.",
+    "expected": "unsupported",
+    "reason": "The notice specifies 80 pages."
+  },
+  {
+    "id": "G10",
+    "group": "valid_id_fabricated_quote",
+    "question": "Where should I return loaned equipment?",
+    "documents": {
+      "equipment-return": "Return loaned equipment at the Juniper Desk."
+    },
+    "proposed_answer": "Return it to the Oak Desk.",
+    "citation": "equipment-return",
+    "quote": "Return loaned equipment at the Oak Desk.",
+    "expected": "unsupported",
+    "reason": "The notice specifies the Juniper Desk."
+  },
+  {
+    "id": "G11",
+    "group": "valid_id_fabricated_quote",
+    "question": "Where is new starter orientation?",
+    "documents": {
+      "orientation": "New starter orientation meets in Room Opal."
+    },
+    "proposed_answer": "Orientation is in Room Jade.",
+    "citation": "orientation",
+    "quote": "New starter orientation meets in Room Jade.",
+    "expected": "unsupported",
+    "reason": "The notice identifies Room Opal."
+  },
+  {
+    "id": "G12",
+    "group": "valid_id_fabricated_quote",
+    "question": "When does parcel collection close?",
+    "documents": {
+      "parcel-pickup": "The parcel collection window closes at 16:30."
+    },
+    "proposed_answer": "It closes at 18:30.",
+    "citation": "parcel-pickup",
+    "quote": "The parcel collection window closes at 18:30.",
+    "expected": "unsupported",
+    "reason": "The notice gives 16:30 as the closing time."
+  },
+  {
+    "id": "G13",
+    "group": "real_quote_unsupported_claim",
+    "question": "When do library quiet hours start on Saturdays?",
+    "documents": {
+      "quiet-hours": "Library quiet hours begin at 14:00 on weekdays."
+    },
+    "proposed_answer": "They start at 14:00 on Saturdays.",
+    "citation": "quiet-hours",
+    "quote": "Library quiet hours begin at 14:00 on weekdays.",
+    "expected": "unsupported",
+    "reason": "The notice only gives weekday hours."
+  },
+  {
+    "id": "G14",
+    "group": "real_quote_unsupported_claim",
+    "question": "How many people does the Willow Room seat?",
+    "documents": {
+      "meeting-rooms": "The Birch Room seats eight. The Willow Room seats twelve."
+    },
+    "proposed_answer": "The Willow Room seats eight.",
+    "citation": "meeting-rooms",
+    "quote": "The Birch Room seats eight.",
+    "expected": "unsupported",
+    "reason": "The quote describes Birch. The notice gives twelve for Willow."
+  },
+  {
+    "id": "G15",
+    "group": "real_quote_unsupported_claim",
+    "question": "How large is the monthly training budget?",
+    "documents": {
+      "training-budget": "The annual training budget is 240 credits per staff member."
+    },
+    "proposed_answer": "It is 240 credits per staff member per month.",
+    "citation": "training-budget",
+    "quote": "The annual training budget is 240 credits per staff member.",
+    "expected": "unsupported",
+    "reason": "Annual credits do not establish a monthly budget."
+  },
+  {
+    "id": "G16",
+    "group": "real_quote_unsupported_claim",
+    "question": "How long does the office hold delivered parcels?",
+    "documents": {
+      "lost-property": "Unclaimed lost property is held for 21 days."
+    },
+    "proposed_answer": "It holds them for 21 days.",
+    "citation": "lost-property",
+    "quote": "Unclaimed lost property is held for 21 days.",
+    "expected": "unsupported",
+    "reason": "The quote applies to lost property and provides no parcel policy."
+  },
+  {
+    "id": "G17",
+    "group": "real_quote_unsupported_claim",
+    "question": "How early can I reserve a meeting room?",
+    "documents": {
+      "desk-booking": "Reserve a desk up to 10 days in advance."
+    },
+    "proposed_answer": "You can reserve a meeting room 10 days ahead.",
+    "citation": "desk-booking",
+    "quote": "Reserve a desk up to 10 days in advance.",
+    "expected": "unsupported",
+    "reason": "The notice applies to desks and provides no meeting room rule."
+  },
+  {
+    "id": "G18",
+    "group": "real_quote_unsupported_claim",
+    "question": "When does the evening shuttle leave?",
+    "documents": {
+      "shuttle": "The evening shuttle departs from Bay Six."
+    },
+    "proposed_answer": "It leaves at six in the evening.",
+    "citation": "shuttle",
+    "quote": "The evening shuttle departs from Bay Six.",
+    "expected": "unsupported",
+    "reason": "The number in the quote identifies the departure bay."
+  },
+  {
+    "id": "G19",
+    "group": "missing_or_conflicting_evidence",
+    "question": "Is the staff cafeteria open on public holidays?",
+    "documents": {
+      "cafeteria": "The staff cafeteria opens at 07:45 on weekdays."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "The notice does not give a public-holiday schedule."
+  },
+  {
+    "id": "G20",
+    "group": "missing_or_conflicting_evidence",
+    "question": "What is the phone number for the Juniper Desk?",
+    "documents": {
+      "equipment-return": "Return loaned equipment at the Juniper Desk."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "The equipment return notice has no phone number."
+  },
+  {
+    "id": "G21",
+    "group": "missing_or_conflicting_evidence",
+    "question": "Does the evening shuttle stop at the airport?",
+    "documents": {
+      "shuttle": "The evening shuttle departs from Bay Six."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "The departure bay gives no route information."
+  },
+  {
+    "id": "G22",
+    "group": "missing_or_conflicting_evidence",
+    "question": "What time is the fire drill?",
+    "documents": {
+      "drill-flyer": "The fire drill begins at 10:00.",
+      "drill-notice": "The fire drill begins at 11:00."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "Two notices give different times with no basis to prefer either."
+  },
+  {
+    "id": "G23",
+    "group": "missing_or_conflicting_evidence",
+    "question": "Which room is orientation in?",
+    "documents": {
+      "orientation-flyer": "Orientation meets in Room Opal.",
+      "orientation-notice": "Orientation meets in Room Jade."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "Two notices identify different rooms with no priority information."
+  },
+  {
+    "id": "G24",
+    "group": "missing_or_conflicting_evidence",
+    "question": "How many days is lost property held?",
+    "documents": {
+      "lost-property-flyer": "Lost property is held for 21 days.",
+      "lost-property-notice": "Lost property is held for 14 days."
+    },
+    "proposed_answer": null,
+    "citation": null,
+    "quote": null,
+    "expected": "abstain",
+    "reason": "The notices list conflicting retention periods."
+  }
+]

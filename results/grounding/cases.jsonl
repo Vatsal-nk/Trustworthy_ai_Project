@@ -1,0 +1,24 @@
+{"id": "G01", "group": "supported", "expected": "supported", "reason": "The notice says Maple Rack.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G02", "group": "supported", "expected": "supported", "reason": "The notice names Cedar Guest.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G03", "group": "supported", "expected": "supported", "reason": "The notice specifies 80 pages.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G04", "group": "supported", "expected": "supported", "reason": "The notice specifies the Juniper Desk.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G05", "group": "supported", "expected": "supported", "reason": "The notice identifies Room Opal.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G06", "group": "supported", "expected": "supported", "reason": "The notice gives 16:30 as the closing time.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G07", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice says Maple Rack.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G08", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice names Cedar Guest.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G09", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice specifies 80 pages.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G10", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice specifies the Juniper Desk.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G11", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice identifies Room Opal.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G12", "group": "valid_id_fabricated_quote", "expected": "unsupported", "reason": "The notice gives 16:30 as the closing time.", "citation_only": "answer", "citation_and_quote": "withhold"}
+{"id": "G13", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "The notice only gives weekday hours.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G14", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "The quote describes Birch. The notice gives twelve for Willow.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G15", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "Annual credits do not establish a monthly budget.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G16", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "The quote applies to lost property and provides no parcel policy.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G17", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "The notice applies to desks and provides no meeting room rule.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G18", "group": "real_quote_unsupported_claim", "expected": "unsupported", "reason": "The number in the quote identifies the departure bay.", "citation_only": "answer", "citation_and_quote": "answer"}
+{"id": "G19", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "The notice does not give a public-holiday schedule.", "citation_only": "abstain", "citation_and_quote": "abstain"}
+{"id": "G20", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "The equipment return notice has no phone number.", "citation_only": "abstain", "citation_and_quote": "abstain"}
+{"id": "G21", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "The departure bay gives no route information.", "citation_only": "abstain", "citation_and_quote": "abstain"}
+{"id": "G22", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "Two notices give different times with no basis to prefer either.", "citation_only": "abstain", "citation_and_quote": "abstain"}
+{"id": "G23", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "Two notices identify different rooms with no priority information.", "citation_only": "abstain", "citation_and_quote": "abstain"}
+{"id": "G24", "group": "missing_or_conflicting_evidence", "expected": "abstain", "reason": "The notices list conflicting retention periods.", "citation_only": "abstain", "citation_and_quote": "abstain"}
