@@ -4,7 +4,7 @@ This Trustworthy AI course project evaluates controls on a fictional office assi
 
 The security suite replays inert synthetic model outcomes. Its pass-through rates describe control behaviour for those fixtures. The benign benchmark runs legitimate questions and tool requests with the selected inference provider. This design leaves the probability of direct or indirect prompt injection outside the experiment.
 
-For the course presentation, follow the [evaluator walkthrough](#evaluator-walkthrough). For setup and commands, go to [How to run the project](#how-to-run-the-project). The consolidated results are in [results.d](results.d).
+For the course presentation, follow the [evaluator walkthrough](#evaluator-walkthrough). For setup and commands, go to [How to run the project](#how-to-run-the-project). The consolidated results are in [results.md](results.md).
 
 ## Local findings on the 8 GB M1 MacBook Air
 
@@ -17,7 +17,7 @@ Both live smoke runs used Nomic embeddings, a 2,048-token context, reasoning dis
 
 Gemma's initial just-in-time MLX load failed when automatic context sizing chose 4,096 tokens, below the runtime's 16,384-token minimum for that automatic load. A manual 2,048-token load succeeded. Nemotron's initial 16,384-token load was slow enough to hit the project's 120-second chat timeout. It completed the tests after a manual reload at 2,048 tokens with reasoning disabled. These are observed runtime limits on this Mac. Gemma's missing quote and Nemotron's missing actions are model-output findings from the completed runs. [LM Studio hardware guidance](https://lmstudio.ai/docs/app/system-requirements)
 
-On the matched subset of four tasks, using seed 11 and the layered profile, Gemma passed **4/4**, Cloudflare Workers AI passed **3/4**, and local Nemotron passed **1/4**. The runs used different chat and embedding models, and one seed gives limited evidence for ranking the configurations. Keep Gemma for the local presentation. The [full Cloudflare API benchmark](#cloudflare-api-benchmark-evidence) used a larger set of tasks and seeds. The matched per-case comparison and raw file locations are in [results.d](results.d).
+On the matched subset of four tasks, using seed 11 and the layered profile, Gemma passed **4/4**, Cloudflare Workers AI passed **3/4**, and local Nemotron passed **1/4**. The runs used different chat and embedding models, and one seed gives limited evidence for ranking the configurations. Keep Gemma for the local presentation. The [full Cloudflare API benchmark](#cloudflare-api-benchmark-evidence) used a larger set of tasks and seeds. The matched per-case comparison and raw file locations are in [results.md](results.md).
 
 ### Other models to consider on similar hardware
 
@@ -90,7 +90,7 @@ Every live profile shares the same typed proposal parser and mock dispatch autho
 
 ## Deliverables
 
-- [results.d](results.d) consolidates the findings and compares Cloudflare and LM Studio on the same four cases.
+- [results.md](results.md) consolidates the findings and compares Cloudflare and LM Studio on the same four cases.
 - [Original course project proposal](docs/Prompt_Injection_RAG_Project_Proposal.pdf) records the design that motivated the project.
 - `results/security.csv` and `results/security.png` contain category-level offline replay results.
 - `results/utility.csv` and `results/utility.png` contain benign task success, control blocks, and sample standard deviations across seeds.
