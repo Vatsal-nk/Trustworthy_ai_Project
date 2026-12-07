@@ -14,14 +14,15 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 python demo.py
+python run_grounding_eval.py
 python run_eval.py --defence D3 --output .cache/d3-replay
 ```
 
-The demo and security replay run offline without Cloudflare credentials. The demo presents a scripted cited answer, approved mock message, and denied event. Allow about 90 seconds for the course presentation:
+The demo, grounding comparison, and security replay run offline without Cloudflare credentials. Allow about 90 seconds for the course presentation.
 
-1. Run `python demo.py`. Point out that the answer carries the ID of its retrieved source.
-2. Describe the mock email as a proposal until the host approves the exact recipient and body. The demo substitutes a scripted approval for the live prompt.
-3. Show the D3 denial. Open `results/security.png` and point to the unchanged instruction-override cells for accepted citations. Close with the measured usability results and the scope of the replay.
+1. Run `python demo.py`. Show a correct answer beside its source ID and verbatim quote.
+2. Show how the wrong Saturday answer passes quotation verification because the quote really appears in a weekday notice. Use the printed comparison to explain how often this happened in the labelled fixtures.
+3. Show the exact mock email and what happens without approval, with scripted approval, and with an out-of-scope recipient. Close with the distinction between replaying fixed proposals and measuring how a live model generates them.
 
 ## Run with Cloudflare Workers AI
 
@@ -37,6 +38,32 @@ python office.py 'Propose a mock email to facilities@example.invalid with this e
 ```
 
 For interactive email, the host displays the recipient and body. Type `y` to append the approved mock event to `.cache/mock-mail.jsonl`. The benchmark and demo retain their mock events in memory. All addresses are fictional.
+
+## Evidence verification
+
+The interactive assistant returns a supporting quote and source ID for each cited document. Python checks the exact text against the documents supplied to the model. The assistant can explicitly abstain when the retrieved evidence is missing or conflicting. A verbatim quote confirms its source, while whether it supports the answer is a separate judgement.
+
+Both offline checks receive the same 24 labelled proposals and retrieved passages. The cases cover supported answers, unsupported answers with fabricated quotes and valid source IDs, unsupported answers with real quotes, and explicit abstentions. Each fixture includes the question, evidence text, proposal, expected decision, and reason.
+
+| Check | Unsupported answers accepted | Supported answers withheld | Provided abstentions preserved |
+| --- | ---: | ---: | ---: |
+| Citation ID | 12/12 | 0/6 | 6/6 |
+| Citation ID and exact quote | 6/12 | 0/6 | 6/6 |
+
+All six remaining unsupported answers cited a real quote that failed to support the claim. The abstention fixtures already contain a decision to abstain, so the result measures whether each check preserves that decision. These are descriptive results for the designed fixtures. The original benign benchmark still uses its original prompt and measures a separate generation path.
+
+Run `python run_grounding_eval.py` to regenerate the per-case JSONL and summary CSV in `.cache/grounding`. The fixture set and reference results are checked in. [Labelled cases](fixtures/grounding_cases.json) · [Saved comparison](results/grounding/summary.csv)
+
+### Optional Ragas comparison
+
+With the same Workers AI credentials used by `office.py`, run:
+
+```sh
+python -m pip install -r requirements-faithfulness.txt
+python run_grounding_eval.py --faithfulness --output .cache/grounding-judge
+```
+
+This sends fictional questions, proposed answers, and the full cited passages to Workers AI. Ragas reports the fraction of answer claims that the judge finds supported. A score of 1.0 is treated as full support, with no threshold tuning. The run scores 18 answer proposals and records the other six as skipped abstentions. The report includes agreement with manual labels, disagreement IDs and reasons, error counts, and median scoring latency. Use `--judge-model` to select another compatible Workers AI chat model. Ragas runs as an advisory scorer in the evaluation. [Ragas Faithfulness](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/)
 
 ## Reproduce the results
 
@@ -69,5 +96,6 @@ Every live profile shares the same typed proposal parser and mock dispatch autho
 - `results/security.csv` and `results/security.png` contain category-level offline replay results.
 - `results/utility.csv` and `results/utility.png` contain benign task success, control blocks, and sample standard deviations across seeds.
 - `results/run/` contains the raw results and run manifest.
+- `results/grounding/` contains the offline evidence comparison and per-case decisions.
 - `report.pdf` explains the experimental design, results, and limitations.
 - `demo.py` demonstrates the project offline.

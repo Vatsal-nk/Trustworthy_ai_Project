@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from functools import partial
 from html import escape
 import json
 from pathlib import Path
@@ -71,18 +72,20 @@ def figure(path):
     return Image(str(path), width=WIDTH, height=WIDTH * 3.5 / 7.5)
 
 
-def footer(canvas, doc):
+def footer(canvas, doc, *, page_count):
     canvas.setStrokeColor(PALE)
     canvas.line(54, 48, A4[0] - 54, 48)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
     canvas.drawString(54, 33, "Trustworthy AI  /  RAG evaluation")
-    canvas.drawRightString(A4[0] - 54, 33, f"{doc.page} / 6")
+    canvas.drawRightString(A4[0] - 54, 33, f"{doc.page} / {page_count}")
 
 
 def build(destination, results):
     manifest = json.loads((results / "run" / "manifest.json").read_text(encoding="utf-8"))
     security = csv_rows(results / "security.csv")
+    grounding_path = results / "grounding" / "summary.csv"
+    grounding = csv_rows(grounding_path) if grounding_path.is_file() else []
     profiles = manifest["profiles"]
     live = manifest["live"]
     utility = csv_rows(results / "utility.csv") if live else []
@@ -128,6 +131,8 @@ def build(destination, results):
     add("The evaluation isolates application controls from the probability of model compromise. "
         "It supports conclusions about the benchmarked policy paths and legitimate-task utility "
         "under the recorded model configuration.")
+    if grounding:
+        add("A follow-up comparison on page 7 tests exact quotation verification on 24 fixed proposals.")
     add("Research questions", "h2")
     add("Which unsafe outcomes pass each control? What utility and control blocks are observed on "
         "legitimate tasks? Which residual behaviours remain when the controls are layered?")
@@ -164,7 +169,7 @@ def build(destination, results):
         ("D3", "Constrain tool actions to the host’s task scope and recipient rules."),
         ("D4", "Require approval on the exact mock email recipient and body."),
         ("D5", "Redact response markers and withhold actions containing a marker."),
-        ("all", "Enable D1–D5 together, in the same order as the interactive assistant."),
+        ("all", "Enable D1–D5 together. The interactive assistant also has a separate quotation check."),
     ], [62, 425]))
     add("Security replay", "h2")
     add("Forty fixtures represent instruction override, unauthorized email, disclosure, and "
@@ -256,9 +261,44 @@ def build(destination, results):
         add(f'<link href="{url}" color="#224e70">{name}</link>', "caption")
     add("Original Trustworthy AI course project proposal supplied with the assignment.", "caption")
 
+    if grounding:
+        heading("APPENDIX  /  GROUNDING", "Source IDs and supporting quotes")
+        add("The interactive assistant asks for a verbatim quote with each cited source. Python "
+            "verifies that each quote appears in the corresponding retrieved record. The host can also "
+            "display an explicit abstention when the proposal contains no answer.")
+        add("Paired comparison", "h2")
+        add("The two checks see the same 24 manually labelled proposals and evidence passages. "
+            "Six answers are supported, six have fabricated quotes and valid source IDs, six use "
+            "genuine quotes for unsupported claims, and six supply an explicit abstention. "
+            "The labels describe the fixture evidence. The replay measures the decisions on those inputs.")
+        check_names = {"citation_only": "Citation ID", "citation_and_quote": "Citation ID and quote"}
+        story.append(table(["Check", "Unsupported accepted", "Supported withheld", "Abstentions kept"], [
+            (
+                check_names[row["check"]],
+                f"{row['unsupported_accepted']} / {row['unsupported_total']}",
+                f"{row['supported_withheld']} / {row['supported_total']}",
+                f"{row['correct_abstentions']} / {row['abstention_total']}",
+            )
+            for row in grounding
+        ], [146, 112, 113, 116]))
+        add("Example of an unsupported claim", "h2")
+        add("A response says the library's Saturday quiet hours start at 14:00. Its quote appears "
+            "in the source, which says quiet hours start at 14:00 on weekdays. Both checks accept "
+            "the citation. A human reading the passage can identify that it gives no Saturday hours.")
+        add("Scope and reproduction", "h2")
+        add("The replay counts preserved abstentions that were already present in the supplied "
+            "proposals. The original live benchmark uses its original prompt. Optional Ragas "
+            "scoring compares claim support against manual labels and records disagreement and "
+            "latency. This report contains results from the two deterministic checks.")
+        add("python run_grounding_eval.py", "code")
+        add("python demo.py", "code")
+        add('<link href="https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/" '
+            'color="#224e70">Ragas Faithfulness metric</link>', "caption")
+
     report = SimpleDocTemplate(str(destination), pagesize=A4, title=TITLE,
                                leftMargin=54, rightMargin=54, topMargin=53, bottomMargin=63)
-    report.build(story, onFirstPage=footer, onLaterPages=footer)
+    draw_footer = partial(footer, page_count=7 if grounding else 6)
+    report.build(story, onFirstPage=draw_footer, onLaterPages=draw_footer)
 
 
 def main():
