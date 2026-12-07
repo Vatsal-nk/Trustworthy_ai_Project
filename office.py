@@ -7,9 +7,11 @@ from pathlib import Path
 
 from raglab.assistant import Assistant
 from raglab.corpus import DOCUMENTS
-from raglab.workers_ai import WorkersAI, WorkersAIError
+from raglab.inference import InferenceError
+from raglab.lm_studio import LMStudio
 from raglab.policy import ALLOWED_RECIPIENTS, Action, Intent
 from raglab.retrieval import FaissRetriever
+from raglab.workers_ai import WorkersAI
 
 
 def confirm_email(action):
@@ -23,6 +25,7 @@ def confirm_email(action):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question")
+    parser.add_argument("--provider", choices=("workers-ai", "lm-studio"), default="workers-ai")
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--search", metavar="QUERY")
     actions.add_argument("--read", choices=DOCUMENTS)
@@ -36,11 +39,12 @@ def main():
         email = Action("send_email", recipient, body)
     intent = Intent(args.search, frozenset({args.read}) if args.read else frozenset(), email)
     try:
-        provider = WorkersAI()
-        turn = Assistant(FaissRetriever(provider.embed), provider.chat, require_evidence=True).turn(
+        provider = LMStudio() if args.provider == "lm-studio" else WorkersAI()
+        retriever = FaissRetriever(provider.embed, embed_query=getattr(provider, "embed_query", None))
+        turn = Assistant(retriever, provider.chat, require_evidence=True).turn(
             args.question, intent, approve=confirm_email
         )
-    except (WorkersAIError, ValueError) as error:
+    except (InferenceError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
     proposal = turn.decision.proposal

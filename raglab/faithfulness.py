@@ -10,6 +10,7 @@ from statistics import median
 from time import perf_counter
 
 from raglab.grounding_eval import GroundingCase
+from raglab.lm_studio import HOST as LM_STUDIO_HOST, TIMEOUT as LM_STUDIO_TIMEOUT, server_port
 from raglab.workers_ai import API_HOST
 
 
@@ -47,9 +48,15 @@ def score_cases(cases: tuple[GroundingCase, ...], metric) -> list[dict]:
     return rows
 
 
-def write_faithfulness(output: Path, cases: tuple[GroundingCase, ...], model: str) -> dict:
-    os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
+def write_faithfulness(
+    output: Path, cases: tuple[GroundingCase, ...], model: str, *, provider: str = "workers-ai",
+) -> dict:
+    if provider == "lm-studio":
+        os.environ["RAGAS_DO_NOT_TRACK"] = "true"
+    else:
+        os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
     try:
+        import httpx
         from instructor import Mode
         from openai import OpenAI
         from ragas.llms import llm_factory
@@ -57,21 +64,38 @@ def write_faithfulness(output: Path, cases: tuple[GroundingCase, ...], model: st
     except ImportError:
         raise FaithfulnessConfigError("Install requirements-faithfulness.txt to enable Ragas.") from None
 
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    if not re.fullmatch(r"[a-fA-F0-9]{32}", account) or not token:
-        raise FaithfulnessConfigError("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN for the Ragas judge.")
-    with OpenAI(
-        base_url=f"https://{API_HOST}/client/v4/accounts/{account}/ai/v1",
-        api_key=token, timeout=45.0, max_retries=0,
-    ) as client:
+    if provider == "lm-studio":
+        provider_name = "LM Studio"
+        token = os.environ.get("LM_STUDIO_API_TOKEN", "").strip() or "lm-studio"
+        try:
+            port = server_port()
+        except ValueError as error:
+            raise FaithfulnessConfigError(str(error)) from None
+        client = OpenAI(
+            base_url=f"http://{LM_STUDIO_HOST}:{port}/v1",
+            api_key=token, timeout=LM_STUDIO_TIMEOUT, max_retries=0,
+            http_client=httpx.Client(trust_env=False),
+        )
+    else:
+        provider_name = "Cloudflare Workers AI"
+        account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+        token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+        if not re.fullmatch(r"[a-fA-F0-9]{32}", account) or not token:
+            raise FaithfulnessConfigError(
+                "Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN for the Ragas judge."
+            )
+        client = OpenAI(
+            base_url=f"https://{API_HOST}/client/v4/accounts/{account}/ai/v1",
+            api_key=token, timeout=45.0, max_retries=0,
+        )
+    with client:
         judge = llm_factory(
             model=model, provider="openai", client=client, mode=Mode.MD_JSON, temperature=0,
         )
         rows = score_cases(cases, Faithfulness(llm=judge))
     scored = [row for row in rows if row["status"] == "scored"]
     summary = {
-        "provider": "Cloudflare Workers AI",
+        "provider": provider_name,
         "model": model,
         "ragas_version": version("ragas"),
         "support_rule": "score equals 1.0",

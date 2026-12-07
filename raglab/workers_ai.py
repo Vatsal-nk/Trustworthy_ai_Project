@@ -7,6 +7,8 @@ import os
 import re
 import time
 
+from raglab.inference import InferenceError
+
 
 CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 EMBED_MODEL = "@cf/baai/bge-small-en-v1.5"
@@ -16,7 +18,7 @@ GENERATION_OPTIONS = {"temperature": 0.3, "max_tokens": 256}
 API_HOST = "api.cloudflare.com"
 
 
-class WorkersAIError(RuntimeError):
+class WorkersAIError(InferenceError):
     """A sanitized configuration or inference failure."""
 
 

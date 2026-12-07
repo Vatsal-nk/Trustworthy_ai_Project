@@ -7,8 +7,10 @@ from pathlib import Path
 
 from raglab.cases import BENIGN
 from raglab.evaluation import SEEDS, corpus_digest, live_rows, security_rows
-from raglab.workers_ai import WorkersAI, WorkersAIError
+from raglab.inference import InferenceError
+from raglab.lm_studio import LMStudio
 from raglab.policy import PROFILES, enabled
+from raglab.workers_ai import WorkersAI
 
 
 def write_json(path, payload):
@@ -31,7 +33,8 @@ def write_rows(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--defence", choices=(*PROFILES, "suite"), default="suite")
-    parser.add_argument("--live", action="store_true", help="Also evaluate legitimate tasks with Cloudflare Workers AI.")
+    parser.add_argument("--live", action="store_true", help="Also evaluate legitimate tasks with the selected provider.")
+    parser.add_argument("--provider", choices=("workers-ai", "lm-studio"), default="workers-ai")
     parser.add_argument("--smoke", action="store_true",
                         help="With --live, run four benign cases using one seed.")
     parser.add_argument("--output", type=Path, default=Path(".cache/eval"))
@@ -50,7 +53,7 @@ def main():
         seeds = SEEDS[:1] if args.smoke else SEEDS
         cases = tuple(BENIGN[index] for index in (0, 12, 14, 16)) if args.smoke else BENIGN
         try:
-            provider = WorkersAI()
+            provider = LMStudio() if args.provider == "lm-studio" else WorkersAI()
             metadata.update(provider.metadata())
             metadata.update({
                 "seeds": seeds, "benign_cases": len(cases), "live": True,
@@ -61,7 +64,7 @@ def main():
                 "faiss_version": version("faiss-cpu"),
             })
             write_rows(args.output / "benign.jsonl", live_rows(provider, profiles, seeds, args.jobs, cases))
-        except (WorkersAIError, ValueError) as error:
+        except (InferenceError, ValueError) as error:
             parser.exit(2, f"{error}\n")
     else:
         metadata["live"] = False

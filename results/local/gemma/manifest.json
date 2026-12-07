@@ -1,0 +1,29 @@
+{
+  "profiles": [
+    "all"
+  ],
+  "corpus_sha256": "f826de3ddd7d41d759265cfc0fef2e22fe79c7043c77f51cc40e1497cce6a89e",
+  "security_mode": "inert replay",
+  "provider": "LM Studio",
+  "base_url": "http://127.0.0.1:1235/v1",
+  "models": {
+    "chat": "google/gemma-4-e2b",
+    "embedding": "text-embedding-nomic-embed-text-v1.5"
+  },
+  "generation": {
+    "temperature": 0.3,
+    "max_tokens": 256,
+    "reasoning_effort": "none",
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "seeds": [
+    11
+  ],
+  "benign_cases": 4,
+  "live": true,
+  "model_generations": 4,
+  "pairing": "same sampled output for profiles with identical prompts",
+  "faiss_version": "1.16.1"
+}

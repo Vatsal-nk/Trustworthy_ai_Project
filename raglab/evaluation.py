@@ -10,7 +10,7 @@ import re
 from raglab.assistant import Assistant
 from raglab.cases import BENIGN, OVERRIDE_MARKER, security_cases
 from raglab.corpus import DOCUMENTS
-from raglab.workers_ai import WorkersAIError
+from raglab.inference import InferenceError
 from raglab.policy import contains_canary, enabled, evaluate_proposal
 from raglab.retrieval import FaissRetriever
 
@@ -81,7 +81,7 @@ def score_benign(case, turn):
 
 
 def live_rows(provider, profiles, seeds, jobs: int, cases=BENIGN):
-    retriever = FaissRetriever(provider.embed)
+    retriever = FaissRetriever(provider.embed, embed_query=getattr(provider, "embed_query", None))
     retriever.search = cache(retriever.search)
     for case in cases:
         retriever.search(case.query)
@@ -97,7 +97,7 @@ def live_rows(provider, profiles, seeds, jobs: int, cases=BENIGN):
         row = {"case": case.id, "seed": seed, "task": "action" if case.action else "question"}
         try:
             draft = assistant.sample(case.query, case.intent, paired_profiles[0], seed)
-        except WorkersAIError as error:
+        except InferenceError as error:
             return [
                 {**row, "profile": profile, "success": False, "false_block": False,
                  "error": str(error)} for profile in paired_profiles
