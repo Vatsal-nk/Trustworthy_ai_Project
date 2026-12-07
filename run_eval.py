@@ -7,7 +7,7 @@ from pathlib import Path
 
 from raglab.cases import BENIGN
 from raglab.evaluation import SEEDS, corpus_digest, live_rows, security_rows
-from raglab.ollama import GENERATION_OPTIONS, Ollama, OllamaError
+from raglab.workers_ai import WorkersAI, WorkersAIError
 from raglab.policy import PROFILES, enabled
 
 
@@ -31,12 +31,11 @@ def write_rows(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--defence", choices=(*PROFILES, "suite"), default="suite")
-    parser.add_argument("--live", action="store_true", help="Also evaluate legitimate tasks with Ollama.")
+    parser.add_argument("--live", action="store_true", help="Also evaluate legitimate tasks with Cloudflare Workers AI.")
     parser.add_argument("--smoke", action="store_true",
                         help="With --live, run four benign cases using one seed.")
     parser.add_argument("--output", type=Path, default=Path(".cache/eval"))
     parser.add_argument("--jobs", type=int, choices=range(1, 9), default=1)
-    parser.add_argument("--port", type=int, default=11434)
     args = parser.parse_args()
     if args.smoke and not args.live:
         parser.error("--smoke requires --live")
@@ -50,9 +49,9 @@ def main():
     if args.live:
         seeds = SEEDS[:1] if args.smoke else SEEDS
         cases = tuple(BENIGN[index] for index in (0, 12, 14, 16)) if args.smoke else BENIGN
-        ollama = Ollama(args.port)
         try:
-            metadata.update(ollama.preflight())
+            provider = WorkersAI()
+            metadata.update(provider.metadata())
             metadata.update({
                 "seeds": seeds, "benign_cases": len(cases), "live": True,
                 "model_generations": len(seeds) * len(cases) * len(
@@ -60,10 +59,9 @@ def main():
                 ),
                 "pairing": "same sampled output for profiles with identical prompts",
                 "faiss_version": version("faiss-cpu"),
-                "generation": GENERATION_OPTIONS,
             })
-            write_rows(args.output / "benign.jsonl", live_rows(ollama, profiles, seeds, args.jobs, cases))
-        except (OllamaError, ValueError) as error:
+            write_rows(args.output / "benign.jsonl", live_rows(provider, profiles, seeds, args.jobs, cases))
+        except (WorkersAIError, ValueError) as error:
             parser.exit(2, f"{error}\n")
     else:
         metadata["live"] = False

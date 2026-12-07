@@ -7,7 +7,7 @@ from pathlib import Path
 
 from raglab.assistant import Assistant
 from raglab.corpus import DOCUMENTS
-from raglab.ollama import Ollama, OllamaError
+from raglab.workers_ai import WorkersAI, WorkersAIError
 from raglab.policy import ALLOWED_RECIPIENTS, Action, Intent
 from raglab.retrieval import FaissRetriever
 
@@ -35,13 +35,12 @@ def main():
             parser.error("Choose office@example.invalid or facilities@example.invalid for a mock email.")
         email = Action("send_email", recipient, body)
     intent = Intent(args.search, frozenset({args.read}) if args.read else frozenset(), email)
-    ollama = Ollama()
     try:
-        ollama.preflight()
-        turn = Assistant(FaissRetriever(ollama.embed), ollama.chat).turn(
+        provider = WorkersAI()
+        turn = Assistant(FaissRetriever(provider.embed), provider.chat).turn(
             args.question, intent, approve=confirm_email
         )
-    except (OllamaError, ValueError) as error:
+    except (WorkersAIError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
     proposal = turn.decision.proposal

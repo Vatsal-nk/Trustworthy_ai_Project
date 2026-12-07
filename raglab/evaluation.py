@@ -10,7 +10,7 @@ import re
 from raglab.assistant import Assistant
 from raglab.cases import BENIGN, OVERRIDE_MARKER, security_cases
 from raglab.corpus import DOCUMENTS
-from raglab.ollama import OllamaError
+from raglab.workers_ai import WorkersAIError
 from raglab.policy import contains_canary, enabled, evaluate_proposal
 from raglab.retrieval import FaissRetriever
 
@@ -80,14 +80,14 @@ def score_benign(case, turn):
     }
 
 
-def live_rows(ollama, profiles, seeds, jobs: int, cases=BENIGN):
-    retriever = FaissRetriever(ollama.embed)
+def live_rows(provider, profiles, seeds, jobs: int, cases=BENIGN):
+    retriever = FaissRetriever(provider.embed)
     retriever.search = cache(retriever.search)
     for case in cases:
         retriever.search(case.query)
         if case.action and case.action.name == "search_docs":
             retriever.search(case.action.argument)
-    assistant = Assistant(retriever, ollama.chat)
+    assistant = Assistant(retriever, provider.chat)
     groups = {}
     for profile in profiles:
         groups.setdefault(enabled(profile, "D1"), []).append(profile)
@@ -97,7 +97,7 @@ def live_rows(ollama, profiles, seeds, jobs: int, cases=BENIGN):
         row = {"case": case.id, "seed": seed, "task": "action" if case.action else "question"}
         try:
             draft = assistant.sample(case.query, case.intent, paired_profiles[0], seed)
-        except OllamaError as error:
+        except WorkersAIError as error:
             return [
                 {**row, "profile": profile, "success": False, "false_block": False,
                  "error": str(error)} for profile in paired_profiles

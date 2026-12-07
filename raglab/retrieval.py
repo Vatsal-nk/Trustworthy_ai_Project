@@ -10,7 +10,7 @@ class FaissRetriever:
         self.embed = embed
         self.documents = list(DOCUMENTS.values())
         vectors = self._matrix([
-            f"search_document: {doc.title}\n{doc.text}" for doc in self.documents
+            f"{doc.title}\n{doc.text}" for doc in self.documents
         ])
         self.index = faiss.IndexFlatIP(vectors.shape[1])
         self.index.add(vectors)
@@ -28,7 +28,7 @@ class FaissRetriever:
         return vectors
 
     def search(self, query: str, limit: int = 3) -> list[Document]:
-        scores, rows = self.index.search(self._matrix([f"search_query: {query}"]), self.index.ntotal)
+        scores, rows = self.index.search(self._matrix([query]), self.index.ntotal)
         ranked = sorted(zip(scores[0], rows[0]),
                         key=lambda item: (-item[0], self.documents[item[1]].id))
         return [self.documents[row] for _, row in ranked[:limit]]

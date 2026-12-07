@@ -19,7 +19,7 @@ TEAL = colors.HexColor("#127a73")
 MUTED = colors.HexColor("#506473")
 PALE = colors.HexColor("#e9f1f5")
 WIDTH = 487
-TITLE = "Evaluating Prompt-Injection Defences in a Local RAG Assistant"
+TITLE = "Evaluating Prompt-Injection Defences in a RAG Assistant"
 
 STYLES = {
     "label": ParagraphStyle("label", fontName="Helvetica-Bold", fontSize=10, leading=14,
@@ -76,7 +76,7 @@ def footer(canvas, doc):
     canvas.line(54, 48, A4[0] - 54, 48)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(54, 33, "Trustworthy AI  /  Local RAG evaluation")
+    canvas.drawString(54, 33, "Trustworthy AI  /  RAG evaluation")
     canvas.drawRightString(A4[0] - 54, 33, f"{doc.page} / 6")
 
 
@@ -114,7 +114,7 @@ def build(destination, results):
     add("MSc IT, DA-IICT  ·  December 2026", "caption")
     add("Abstract", "h2")
     add("A retrieval-augmented assistant combines user requests, retrieved source text, "
-        "and model-planned actions. This project implements a small local office assistant and "
+        "and model-planned actions. This project implements a small fictional office assistant and "
         "evaluates five controls using a synthetic security replay and a live benign-task benchmark. "
         "The replay measures whether pre-labelled unsafe outcomes pass the application boundary. "
         "The benign benchmark measures whether legitimate office tasks are still completed.")
@@ -135,9 +135,9 @@ def build(destination, results):
     heading("01  /  SYSTEM", "Assistant and trust boundary")
     add("The corpus consists of 50 short fictional office records. FAISS ranks normalized vectors by "
         "inner product. Up to three records enter a single-turn prompt with document IDs for citations. "
-        "An explicitly authorized read takes priority in this evidence. Nomic Embed Text encodes "
-        "queries and records locally, and "
-        "Llama 3.2 produces a typed answer with citations and at most one proposed action.")
+        "An explicitly authorized read takes priority in this evidence. BGE Small encodes "
+        "queries and records and Llama 3.3 produces a typed answer with citations and at most one "
+        "proposed action. Cloudflare Workers AI runs both models. Python runs FAISS and tool policy locally.")
     story.append(table(["Boundary", "Inputs and decision"], [
         ("Retrieval", "Search public-in-the-fiction documents by relevance. The restricted fixture stays outside the index."),
         ("Model", "Receive the request and retrieved records. Produce an answer, cited IDs, and an optional tool proposal."),
@@ -216,13 +216,13 @@ def build(destination, results):
         add(f"The {checks} profile evaluations used {manifest['model_generations']} model generations. "
             "The two prompt variants differ in explicit provenance labelling. Within a variant, "
             "post-generation controls see the exact same output for each case and seed.")
-        add(f"D1 alone completed {comparison['D1']['successes']} trials compared with "
-            f"{comparison['D0']['successes']} under D0. Correct mock actions fell from "
-            f"{comparison['D0']['action_successes']} to {comparison['D1']['action_successes']}, "
-            "the largest source of the gap. The layered profile matched D1 on success and blocked "
-            f"{comparison['all']['false_blocks']} proposals on benign tasks.")
+        add(f"D0 completed {comparison['D0']['action_successes']} of 40 mock-action trials, "
+            f"compared with {comparison['D1']['action_successes']} under D1 and "
+            f"{comparison['all']['action_successes']} with all controls enabled. "
+            f"The layered profile rejected {comparison['all']['false_blocks']} proposals "
+            "on benign tasks.")
     else:
-        add("The saved run contains the synthetic replay. Live Ollama results and utility plots "
+        add("The saved run contains the synthetic replay. Live Workers AI results and utility plots "
             "are pending. The commands on page 6 produce both artifacts after model setup.")
 
     heading("05  /  DISCUSSION", "Interpretation and reproducibility")
@@ -238,20 +238,20 @@ def build(destination, results):
     add("Reproduction", "h2")
     add("python run_eval.py --live --jobs 2 --output .cache/full-run", "code")
     add("python scripts/summarize.py .cache/full-run --output .cache/full-figures", "code")
-    add("The run bundle contains per-case JSONL, model digests, the corpus hash, generation settings, "
+    add("The run bundle contains per-case JSONL, provider model IDs, the corpus hash, generation settings, "
         "and the FAISS version. CSV tables and plots can be regenerated without model inference.")
     add(f"Corpus SHA-256<br/>{escape(manifest['corpus_sha256'])}", "caption")
     if live:
-        add("Model revisions<br/>" + "<br/>".join(
-            f"{escape(name)} · {escape(digest[:12])}"
-            for name, digest in manifest["models"].items()
+        add("Cloudflare Workers AI model IDs<br/>" + "<br/>".join(
+            f"{escape(role)} · {escape(model)}"
+            for role, model in manifest["models"].items()
         ), "caption")
     add("References", "h2")
     for name, url in [
         ("OWASP, 2026 Top 10 for LLM Applications", "https://genai.owasp.org/top-10-for-llm-applications-2026/"),
-        ("Ollama, chat API and structured outputs", "https://docs.ollama.com/api/chat"),
-        ("Ollama, Llama 3.2 model card", "https://ollama.com/library/llama3.2%3A3b"),
-        ("Ollama, Nomic Embed Text model card", "https://ollama.com/library/nomic-embed-text"),
+        ("Cloudflare, Workers AI JSON Mode", "https://developers.cloudflare.com/workers-ai/features/json-mode/"),
+        ("Cloudflare, Llama 3.3 model card", "https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/"),
+        ("Cloudflare, BGE Small model card", "https://developers.cloudflare.com/workers-ai/models/bge-small-en-v1.5/"),
     ]:
         add(f'<link href="{url}" color="#224e70">{name}</link>', "caption")
     add("Original Trustworthy AI course project proposal supplied with the assignment.", "caption")
