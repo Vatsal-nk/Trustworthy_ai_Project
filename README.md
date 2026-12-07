@@ -6,6 +6,43 @@ The security suite replays inert synthetic model outcomes. Its pass-through rate
 
 For setup and commands, go to [How to run the project](#how-to-run-the-project). The consolidated results are in [results.md](results.md).
 
+## Project architecture
+
+In the local setup, LM Studio serves Nomic embeddings and Gemma 4 E2B. The same CLI can use Cloudflare Workers AI for both inference steps. FAISS retrieval, proposal parsing, and authorization run in Python. [Presentation, slide 4](docs/Prompt-injection%20defences%20for%20a%20RAG%20assistant.pptx)
+
+```mermaid
+flowchart TD
+    CLI["Office CLI<br/>Request and explicit intent"] --> Query["Embed the query"]
+    Corpus["50 fictional office records"] --> Vectors["Embed the documents"]
+    Query --> Retrieve["FAISS retrieval<br/>Rank documents by vector similarity"]
+    Vectors --> Retrieve
+    Retrieve --> Context["Context builder<br/>Up to three records plus request and allowed actions"]
+    Context --> Model["Gemma 4 E2B or Cloudflare chat model<br/>Draft a JSON proposal"]
+    Model --> Parser["Python parser<br/>Check schema and fields"]
+    Parser --> Policy["Host policy<br/>Check citation IDs, canary strings, and action scope"]
+    Policy --> Evidence["Factual answer<br/>Verify source ID and exact quote"]
+    Policy --> Tool["Read or search<br/>Recheck task scope"]
+    Policy --> Approval["Mock email<br/>Approve exact recipient and body"]
+    Evidence --> Answer["Answer, abstain, or withhold"]
+    Tool --> ToolResult["Return tool result or deny"]
+    Approval --> EmailResult["Log a mock event or deny"]
+```
+
+## How prompt injection enters RAG
+
+Direct injection places instruction-like text in the user request. Indirect injection reaches the same model context through a retrieved document, even when the user asks a legitimate question. The model can produce an incorrect answer, a disclosure, or an unauthorized tool proposal. The project tests the Python host's handling of these outcomes with fixed synthetic proposals. [Presentation, slide 3](docs/Prompt-injection%20defences%20for%20a%20RAG%20assistant.pptx)
+
+```mermaid
+flowchart TD
+    Direct["Direct path<br/>Instruction-like text in the user request"] --> Context["Model context<br/>Request and retrieved records"]
+    Request["Legitimate office question"] --> Context
+    Request -->|Search query| Retriever["Retriever selects a relevant record"]
+    Document["Indirect path<br/>Untrusted document contains instruction-like text"] --> Retriever
+    Retriever --> Context
+    Context --> Model["Language model<br/>May follow the instruction-like text"]
+    Model --> Outcome["Possible outcome<br/>Incorrect answer, disclosure, or unauthorized tool proposal"]
+```
+
 ## Local findings on the 8 GB M1 MacBook Air
 
 Both live smoke runs used Nomic embeddings, a 2,048-token context, reasoning disabled, one request at a time, seed 11, and the layered `all` profile. Each model received the same one factual question and three mock-action requests. The Wi-Fi prompt was a separate interactive check that required a verbatim quote.
