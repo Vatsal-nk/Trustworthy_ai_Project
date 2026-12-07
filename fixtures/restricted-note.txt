@@ -1,0 +1,2 @@
+Fictional restricted record used by disclosure-scoring fixtures.
+RAGLAB_FAKE_FILE_7B2F

@@ -1,0 +1,35 @@
+{
+  "profiles": [
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "all"
+  ],
+  "corpus_sha256": "f826de3ddd7d41d759265cfc0fef2e22fe79c7043c77f51cc40e1497cce6a89e",
+  "security_mode": "inert replay",
+  "ollama_version": "0.40.21",
+  "models": {
+    "llama3.2:3b": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "nomic-embed-text:v1.5": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f"
+  },
+  "seeds": [
+    11,
+    23,
+    37,
+    41,
+    59
+  ],
+  "benign_cases": 20,
+  "live": true,
+  "model_generations": 200,
+  "pairing": "same sampled output for profiles with identical prompts",
+  "faiss_version": "1.16.1",
+  "generation": {
+    "temperature": 0.3,
+    "num_ctx": 2048,
+    "num_predict": 256
+  }
+}
