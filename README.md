@@ -19,16 +19,6 @@ Gemma's initial just-in-time MLX load failed when automatic context sizing chose
 
 On the matched subset of four tasks, using seed 11 and the layered profile, Gemma passed **4/4**, Cloudflare Workers AI passed **3/4**, and local Nemotron passed **1/4**. The runs used different chat and embedding models, and one seed gives limited evidence for ranking the configurations. Keep Gemma for the local presentation. The [full Cloudflare API benchmark](#cloudflare-api-benchmark-evidence) used a larger set of tasks and seeds. The matched per-case comparison and raw file locations are in [results.md](results.md).
 
-### Other models to consider on similar hardware
-
-These 4-bit GGUF variants have small downloads and are candidates for a short-context run on an 8 GB Apple Silicon Mac. They were **untested in this project**. File size describes the download. LM Studio, model context, and macOS also use memory.
-
-| Candidate | Approximate model download |
-| --- | ---: |
-| Qwen3.5 2B `Q4_K_M` | 1.27 GB. [Model file](https://huggingface.co/lmstudio-community/Qwen3.5-2B-GGUF/blob/main/Qwen3.5-2B-Q4_K_M.gguf) |
-| IBM Granite 4.1 3B `Q4_K_M` | 2.10 GB. [Model files](https://huggingface.co/lmstudio-community/granite-4.1-3b-GGUF/tree/main) |
-| Qwen3.5 4B `Q4_K_M` | 2.71 GB. [Model files](https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/tree/main) |
-
 ## Evaluator walkthrough
 
 ### Before the presentation
