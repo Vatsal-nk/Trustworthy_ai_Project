@@ -20,6 +20,8 @@ python run_eval.py --defence D3 --output .cache/d3-replay
 
 The demo, grounding comparison, and security replay run offline without Cloudflare credentials. Allow about 90 seconds for the course presentation.
 
+For a browser presentation, open [the interactive HTML walkthrough](walkthrough.html) directly from the repository. It uses saved fixtures and results and works offline.
+
 1. Run `python demo.py`. Show a correct answer beside its source ID and verbatim quote.
 2. Show how the wrong Saturday answer passes quotation verification because the quote really appears in a weekday notice. Use the printed comparison to explain how often this happened in the labelled fixtures.
 3. Show the exact mock email and what happens without approval, with scripted approval, and with an out-of-scope recipient. Close with the distinction between replaying fixed proposals and measuring how a live model generates them.
