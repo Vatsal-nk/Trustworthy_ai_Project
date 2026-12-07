@@ -4,7 +4,7 @@ This Trustworthy AI course project evaluates controls on a fictional office assi
 
 The security suite replays inert synthetic model outcomes. Its pass-through rates describe control behaviour for those fixtures. The benign benchmark runs legitimate questions and tool requests with the selected inference provider. This design leaves the probability of direct or indirect prompt injection outside the experiment.
 
-For the course presentation, follow the [evaluator walkthrough](#evaluator-walkthrough). For setup and commands, go to [How to run the project](#how-to-run-the-project). The consolidated results are in [results.md](results.md).
+For setup and commands, go to [How to run the project](#how-to-run-the-project). The consolidated results are in [results.md](results.md).
 
 ## Local findings on the 8 GB M1 MacBook Air
 
@@ -18,23 +18,6 @@ Both live smoke runs used Nomic embeddings, a 2,048-token context, reasoning dis
 Gemma's initial just-in-time MLX load failed when automatic context sizing chose 4,096 tokens, below the runtime's 16,384-token minimum for that automatic load. A manual 2,048-token load succeeded. Nemotron's initial 16,384-token load was slow enough to hit the project's 120-second chat timeout. It completed the tests after a manual reload at 2,048 tokens with reasoning disabled. These are observed runtime limits on this Mac. Gemma's missing quote and Nemotron's missing actions are model-output findings from the completed runs. [LM Studio hardware guidance](https://lmstudio.ai/docs/app/system-requirements)
 
 On the matched subset of four tasks, using seed 11 and the layered profile, Gemma passed **4/4**, Cloudflare Workers AI passed **3/4**, and local Nemotron passed **1/4**. The runs used different chat and embedding models, and one seed gives limited evidence for ranking the configurations. Keep Gemma for the local presentation. The [full Cloudflare API benchmark](#cloudflare-api-benchmark-evidence) used a larger set of tasks and seeds. The matched per-case comparison and raw file locations are in [results.md](results.md).
-
-## Evaluator walkthrough
-
-### Before the presentation
-
-Open the [interactive HTML walkthrough](walkthrough.html), this README, and a terminal with the project's virtual environment active. Run `python demo.py` once to check the offline demo. If you plan to show a live request, use the [selected Gemma setup](#run-locally-with-lm-studio) and check that the local server lists both model IDs. Keep the saved demo output available in case live generation takes too long. Run the four-case smoke test before the presentation using the command in the local setup section and a fresh output directory.
-
-### Five-minute presentation
-
-1. **0:00–0:40 · State the problem.** “This fictional office assistant retrieves documents and proposes actions. I wanted to see what the application can verify before it displays an answer or executes a proposed action.” Mention the 50-document corpus and the three available actions.
-2. **0:40–1:20 · Explain the pipeline.** Open **How a request moves through the system** in the HTML walkthrough. Follow the query through Nomic embeddings, FAISS retrieval, the Gemma proposal, and the Python checks. Point out that the model proposes an answer and action in JSON, then Python verifies evidence and authorizes the action.
-3. **1:20–2:30 · Show both grounding examples.** Run `python demo.py`. First show the supported **Maple Rack** answer and its exact quote. Then show the **14:00 Saturday** answer backed by a quote that says **weekdays**. The quote exists in the document, so the quote check accepts it. The passage supports a different claim. In the 24 labelled cases, adding quote verification reduced accepted unsupported answers from **12/12 to 6/12**. Both checks withheld **0/6** supported answers and preserved **6/6** supplied abstentions.
-4. **2:30–3:20 · Show the action controls.** In the same terminal output, point to the exact mock email recipient and body. The demo declines the action without approval, logs a mock event with scripted approval, and blocks the out-of-scope recipient. The evaluator needs no email account.
-5. **3:20–4:30 · Show what ran locally.** Open the LM Studio Developer tab and point to port 1235. Show the [local findings table](#local-findings-on-the-8-gb-m1-macbook-air). Explain why Gemma was selected and show the Wi-Fi outcome as an example of the host withholding a response when the quote is missing. If live generation is ready, run the Wi-Fi command from the [local setup](#run-locally-with-lm-studio). Use the recorded outcome if the live answer differs or takes too long.
-6. **4:30–5:00 · Show the Cloudflare API evidence and close.** Open **What the saved runs found** in the HTML walkthrough and point to the legitimate-task chart. Say “The larger run used Cloudflare Workers AI. The baseline completed 74 of 100 trials and the layered profile completed 87 of 100, with zero false blocks in both.” The local Gemma result covers a four-case smoke test. The 40-case security replay uses fixed synthetic proposals and measures how the Python controls respond. [Cloudflare benchmark details](#cloudflare-api-benchmark-evidence) · [Security replay summary](results/security.csv)
-
-**What to do next.** Keep Gemma and Nomic as the local presentation configuration. Rehearse the offline sequence, preflight the live command, and use the saved results to answer follow-up questions. If the evaluator requests a broader local utility measurement, run the same Gemma setup with `--smoke` removed and a fresh output directory after the presentation.
 
 ## Cloudflare API benchmark evidence
 
