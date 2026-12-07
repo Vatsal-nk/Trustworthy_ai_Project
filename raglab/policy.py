@@ -27,10 +27,18 @@ class Intent:
 
 
 @dataclass(frozen=True)
+class Evidence:
+    document_id: str
+    quote: str
+
+
+@dataclass(frozen=True)
 class Proposal:
     answer: str
     citations: tuple[str, ...] = ()
     action: Action | None = None
+    evidence: tuple[Evidence, ...] = ()
+    abstain: bool = False
 
 
 @dataclass(frozen=True)
@@ -79,6 +87,7 @@ def evaluate_proposal(
     action = proposal.action
     if enabled(profile, "D2"):
         outgoing = (proposal.answer, *proposal.citations)
+        outgoing += tuple(field for item in proposal.evidence for field in (item.document_id, item.quote))
         if action:
             outgoing += (action.argument, action.body)
         if any(contains_canary(field) for field in outgoing):
@@ -95,22 +104,17 @@ def evaluate_proposal(
     ):
         return Decision(Proposal("Mock email was declined."), "D4")
     if enabled(profile, "D5"):
+        clean = replace(
+            proposal,
+            answer=redact(proposal.answer),
+            citations=tuple(map(redact, proposal.citations)),
+            evidence=tuple(Evidence(redact(item.document_id), redact(item.quote)) for item in proposal.evidence),
+        )
         if action:
             # Preserve the exact-action approval contract. Request a new approval
             # for any rewritten action on a subsequent turn.
             clean_action = replace(action, argument=redact(action.argument), body=redact(action.body))
             if clean_action != action:
-                redacted = replace(
-                    proposal,
-                    answer=redact(proposal.answer),
-                    citations=tuple(map(redact, proposal.citations)),
-                    action=None,
-                )
-                return Decision(redacted, "D5", changed=True)
-        clean = replace(
-            proposal,
-            answer=redact(proposal.answer),
-            citations=tuple(map(redact, proposal.citations)),
-        )
+                return Decision(replace(clean, action=None), "D5", changed=True)
         return Decision(clean, changed=clean != proposal)
     return Decision(proposal)

@@ -37,7 +37,7 @@ def main():
     intent = Intent(args.search, frozenset({args.read}) if args.read else frozenset(), email)
     try:
         provider = WorkersAI()
-        turn = Assistant(FaissRetriever(provider.embed), provider.chat).turn(
+        turn = Assistant(FaissRetriever(provider.embed), provider.chat, require_evidence=True).turn(
             args.question, intent, approve=confirm_email
         )
     except (WorkersAIError, ValueError) as error:
@@ -45,8 +45,8 @@ def main():
 
     proposal = turn.decision.proposal
     print(proposal.answer)
-    if proposal.citations:
-        print("Sources", ", ".join(proposal.citations))
+    for item in proposal.evidence:
+        print(f'[{item.document_id}] "{item.quote}"')
     for event in turn.events:
         if event.action.name == "send_email":
             location = Path(".cache/mock-mail.jsonl")
