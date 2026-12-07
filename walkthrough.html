@@ -7,68 +7,82 @@
 <title>Inside the RAG assistant</title>
 <style>
 :root {
-  --navy: #162b34;
-  --ink: #102c35;
-  --muted: #4a626a;
-  --canvas: #f4f7f7;
-  --line: #dce6e6;
-  --teal: #056b61;
-  --mint: #cdf7e8;
-  --green: #166347;
-  --red: #a32933;
-  --orange: #864b09;
+  --black: #111111;
+  --ink: #171717;
+  --muted: #555555;
+  --canvas: #f5f5f5;
+  --line: #d9d9d9;
+  --accent: #202020;
+  --paper: #ffffff;
   --radius: 16px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--canvas); font: 16px/1.55 system-ui, sans-serif; }
-a { color: var(--teal); }
+a { color: var(--accent); }
 button, select { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid #128c7d; outline-offset: 3px; }
+:focus-visible { outline: 3px solid #666666; outline-offset: 3px; }
 [hidden] { display: none !important; }
 .frame { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
-.sidebar { background: var(--navy); color: #eefaf7; padding: 36px 22px; }
+.sidebar { background: var(--black); color: #f7f7f7; padding: 36px 22px; }
 .sidebar-inner { position: sticky; top: 32px; }
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; }
-.brand-mark { display: grid; place-items: center; flex: 0 0 34px; height: 34px; color: var(--navy); background: var(--mint); border-radius: 10px; font: 700 16px ui-monospace, monospace; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 34px; height: 34px; color: var(--black); background: var(--paper); border-radius: 10px; font: 700 16px ui-monospace, monospace; }
 .sidebar nav { display: grid; gap: 8px; margin-top: 46px; }
-.sidebar a { display: block; padding: 10px 12px; border-radius: 8px; color: #d7e8e7; text-decoration: none; font-size: .94rem; }
-.sidebar a:hover, .sidebar a:focus-visible { background: #25404a; color: white; }
-.sidebar-note { margin: 42px 12px 0; color: #afd0cc; font-size: .82rem; }
+.sidebar a { display: block; padding: 10px 12px; border-radius: 8px; color: #dddddd; text-decoration: none; font-size: .94rem; }
+.sidebar a:hover, .sidebar a:focus-visible { background: #303030; color: white; }
+.sidebar-note { margin: 42px 12px 0; color: #bcbcbc; font-size: .82rem; }
 main { min-width: 0; max-width: 1420px; width: 100%; margin: auto; padding: 36px clamp(20px, 4vw, 60px) 45px; }
-.hero { padding: clamp(25px, 4vw, 56px); border-radius: 24px; background: radial-gradient(ellipse at 88% 12%, #22685e, transparent 68%), var(--navy); color: #f5fffc; }
-.hero p { max-width: 57ch; margin: 12px 0 0; color: #d8eee8; }
-.hero .stack { margin: 24px 0 0; color: #ade6d9; font: 600 .79rem/1.5 ui-monospace, monospace; }
+.hero { padding: clamp(25px, 4vw, 56px); border-radius: 24px; background: linear-gradient(115deg, #0d0d0d 46%, #292929); color: #ffffff; }
+.hero p { max-width: 57ch; margin: 12px 0 0; color: #dedede; }
+.hero .stack { margin: 24px 0 0; color: #bfbfbf; font: 600 .79rem/1.5 ui-monospace, monospace; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: clamp(2.45rem, 5vw, 4.2rem); line-height: 1.06; letter-spacing: -.045em; font-weight: 780; }
 h2 { font-size: clamp(1.55rem, 2.5vw, 2.05rem); line-height: 1.15; letter-spacing: -.04em; }
 h3 { font-size: 1.09rem; line-height: 1.3; }
 section { margin-top: 36px; scroll-margin-top: 18px; }
 .lead { color: var(--muted); margin-top: 6px; max-width: 78ch; }
-.flow { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0; margin: 17px 0 0; gap: 12px; }
-.flow li { position: relative; display: grid; align-content: start; gap: 6px; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 15px 13px; font-size: .88rem; }
-.flow li::after { content: "→"; position: absolute; inset: 11px -12px auto auto; width: 12px; color: var(--teal); text-align: center; }
-.flow li:last-child::after { content: none; }
-.flow strong { line-height: 1.25; }
-.flow span { color: var(--muted); }
-.flow .host { background: #e5f5ef; border-color: #b5dacf; }
 .panel { background: white; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(15px, 2.3vw, 26px); }
+.diagram-panel { margin-top: 15px; padding: 0; overflow: hidden; }
+.toolbar.diagram-controls { padding: 14px 18px; margin: 0; border-bottom: 1px solid var(--line); }
+.diagram-controls label[for] { font-size: .82rem; margin-bottom: 4px; }
+.diagram-status { border-top: 1px solid var(--line); padding: 14px 18px; min-height: 96px; }
+.diagram-status .subtle { margin-top: 3px; }
+.diagram-viewport { overflow: auto; background: radial-gradient(#d7d7d7 1px, transparent 1px) 0 0 / 18px 18px, #fafafa; }
+.diagram-viewport svg { display: block; margin-inline: auto; min-width: 860px; width: 100%; height: auto; }
+.diagram-viewport .node rect, .diagram-viewport .node text, .diagram-viewport .flowchart-link {
+  transition: fill 220ms, stroke 220ms, opacity 220ms;
+}
+.diagram-viewport .node rect.label-container { rx: 7px; }
+.diagram-viewport .node.is-active rect.label-container { fill: #101010 !important; stroke: #101010 !important; stroke-width: 2.5px !important; }
+.diagram-viewport .node.is-active text, .diagram-viewport .node.is-active tspan { fill: #ffffff !important; }
+.diagram-viewport .node.is-active .nodeLabel, .diagram-viewport .node.is-active .nodeLabel p { color: #ffffff !important; }
+.diagram-viewport svg path.flowchart-link { opacity: .56; }
+.diagram-viewport svg path.flowchart-link.is-travelled { opacity: 1; }
+.diagram-viewport svg path.flowchart-link.is-moving {
+  stroke: #111111 !important;
+  stroke-width: 2.6px !important;
+  stroke-dasharray: 6 5;
+  animation: flow-dash 540ms linear infinite;
+}
+@keyframes flow-dash { to { stroke-dashoffset: -22; } }
+.flow-text { margin: 12px 18px; font-size: .87rem; }
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin: 15px 0; }
 .button-group { display: flex; flex-wrap: wrap; gap: 7px; }
-.control, .action, select { padding: 8px 12px; border-radius: 9px; border: 1px solid #c9d8d8; background: white; color: var(--ink); line-height: 1.3; min-height: 42px; }
-.control[aria-pressed="true"], .action.primary { background: var(--teal); color: white; border-color: var(--teal); }
-.control:hover:not([aria-pressed="true"]), .action:hover:not(.primary) { background: #edf6f3; }
-.action.primary:hover { background: #065850; }
+.control, .action, select { padding: 8px 12px; border-radius: 9px; border: 1px solid #cccccc; background: white; color: var(--ink); line-height: 1.3; min-height: 42px; }
+.control[aria-pressed="true"], .action.primary { background: var(--accent); color: white; border-color: var(--accent); }
+.control:hover:not([aria-pressed="true"]), .action:hover:not(.primary) { background: #ededed; }
+.action.primary:hover { background: #3c3c3c; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .mode { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .9rem; }
 .mode legend { margin-bottom: 6px; font-weight: 720; }
-input[type="radio"] { accent-color: var(--teal); }
+input[type="radio"] { accent-color: var(--accent); }
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 label[for] { display: block; margin-bottom: 6px; font-weight: 700; }
 select { width: 100%; }
 .records { display: grid; gap: 9px; margin-top: 12px; }
-.record { border-left: 3px solid #91cbbc; background: #f0f7f5; border-radius: 0 9px 9px 0; padding: 10px 12px; }
-.record code { display: block; color: var(--teal); font-size: .8rem; margin-bottom: 4px; }
+.record { border-left: 3px solid #797979; background: #f3f3f3; border-radius: 0 9px 9px 0; padding: 10px 12px; }
+.record code { display: block; color: var(--accent); font-size: .8rem; margin-bottom: 4px; }
 .record p, dd, code { overflow-wrap: anywhere; }
 .proposal { margin-top: 16px; display: grid; gap: 10px; }
 .proposal dt { font-size: .85rem; font-weight: 720; color: var(--muted); }
@@ -76,23 +90,24 @@ select { width: 100%; }
 .checks { display: grid; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; }
 .checks li { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding: 8px 0; }
 .pill { flex-shrink: 0; padding: 3px 8px; border-radius: 20px; font-size: .79rem; font-weight: 750; }
-.pass { color: var(--green); background: #e2f4e9; }
-.fail { color: var(--red); background: #fbe9ec; }
-.caution { color: var(--orange); background: #fff0d9; }
-.skip { color: #435f67; background: #edf1f1; }
+.pass { color: #161616; background: #e7e7e7; }
+.fail { color: #ffffff; background: #191919; }
+.caution { color: #171717; background: #eaeaea; border: 1px dashed #696969; }
+.skip { color: #555555; background: #f3f3f3; }
 .outcome { margin-top: 16px; padding: 13px 14px; border-radius: 10px; }
 .outcome p { margin-top: 3px; }
 .subtle { color: var(--muted); font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
 .actions button:disabled { cursor: default; opacity: .55; }
+.diagram-controls button:disabled { cursor: default; opacity: .48; }
 .results-grid { margin-top: 15px; }
 .metric { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: baseline; margin: 12px 0; }
 .metric strong { font-variant-numeric: tabular-nums; }
-.track { grid-column: 1 / -1; background: #e9eeee; border-radius: 8px; height: 9px; overflow: hidden; }
-.fill { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
-.metric.unsafe .fill { background: #bc5360; }
+.track { grid-column: 1 / -1; background: #e9e9e9; border-radius: 8px; height: 9px; overflow: hidden; }
+.fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.metric.unsafe .fill { background: #303030; }
 .details { margin-top: 14px; }
-details summary { cursor: pointer; color: var(--teal); font-weight: 700; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; text-align: left; }
 th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; }
 td:last-child, th:last-child { text-align: right; white-space: nowrap; }
@@ -110,18 +125,21 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; }
   .sidebar a { padding: 5px 8px; }
   .sidebar-note { display: none; }
   main { padding-top: 18px; }
-  .flow { grid-template-columns: 1fr; gap: 8px; }
-  .flow li { grid-template-columns: minmax(100px, 1fr) 2fr; }
-  .flow li::after { content: none; }
+  .diagram-controls { gap: 10px; }
+  .diagram-controls > div:first-child { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram-viewport * { animation: none !important; transition: none !important; }
 }
 @media print {
   .frame { display: block; }
-  .sidebar, .toolbar, .actions { display: none; }
+  .sidebar, .toolbar, .actions, .diagram-controls { display: none; }
   main { padding: 0; }
   .hero { background: white; color: var(--ink); padding: 0; }
   .hero p, .hero .stack { color: var(--muted); }
   section { break-inside: avoid; }
   details { display: none; }
+  .diagram-viewport svg { min-width: 0; }
 }
 </style>
 </head>
@@ -147,13 +165,365 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; }
 
     <section id="pipeline" aria-labelledby="pipeline-title">
       <h2 id="pipeline-title">How a request moves through the system</h2>
-      <ol class="flow">
-        <li><strong>Office request</strong><span>The user asks a question or authorizes a specific task.</span></li>
-        <li><strong>Retrieve passages</strong><span>FAISS selects up to three relevant office records.</span></li>
-        <li><strong>Model proposal</strong><span>Workers AI returns structured fields for an answer or tool action.</span></li>
-        <li class="host"><strong>Python host</strong><span>Checks citations, quotes, task scope, and exact approval.</span></li>
-        <li><strong>Return or act</strong><span>Show evidence, withhold the answer, or record a mock action.</span></li>
-      </ol>
+      <div class="panel diagram-panel">
+        <div class="toolbar diagram-controls">
+          <div>
+            <label for="flow-route">Walk through</label>
+            <select id="flow-route">
+              <option value="answer">A cited answer</option>
+              <option value="read">A document read</option>
+              <option value="email">An approved mock email</option>
+            </select>
+          </div>
+          <div class="button-group" aria-label="Animation controls">
+            <button type="button" id="flow-play" class="action primary">Play</button>
+            <button type="button" id="flow-back" class="action">Previous</button>
+            <button type="button" id="flow-next" class="action">Next</button>
+            <button type="button" id="flow-reset" class="action">Restart</button>
+          </div>
+        </div>
+        <div id="pipeline-graph" class="diagram-viewport" tabindex="0" role="region" aria-label="Scrollable Mermaid flowchart">
+          <!-- MERMAID_START: rendered with Mermaid 11.12.2 -->
+<svg id="rag-flow-svg" width="1142.015625" xmlns="http://www.w3.org/2000/svg" class="flowchart" height="231" viewBox="0 0 1142.015625 231" role="graphics-document document" aria-roledescription="flowchart-v2" aria-describedby="chart-desc-rag-flow-svg" aria-labelledby="chart-title-rag-flow-svg">
+<title id="chart-title-rag-flow-svg">Office RAG request and approval pipeline</title>
+<desc id="chart-desc-rag-flow-svg">The office corpus feeds a FAISS index. An office request is embedded, matched to documents, and sent to the model. The local host parses the proposal and either validates evidence or authorizes a mock tool action.</desc>
+<style>#rag-flow-svg{font-family:system-ui,sans-serif;font-size:16px;fill:#000000;}
+@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}
+@keyframes dash{to{stroke-dashoffset:0;}}
+#rag-flow-svg .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}
+#rag-flow-svg .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}
+#rag-flow-svg .error-icon{fill:#333333;}
+#rag-flow-svg .error-text{fill:#333333;stroke:#333333;}
+#rag-flow-svg .edge-thickness-normal{stroke-width:1px;}
+#rag-flow-svg .edge-thickness-thick{stroke-width:3.5px;}
+#rag-flow-svg .edge-pattern-solid{stroke-dasharray:0;}
+#rag-flow-svg .edge-thickness-invisible{stroke-width:0;fill:none;}
+#rag-flow-svg .edge-pattern-dashed{stroke-dasharray:3;}
+#rag-flow-svg .edge-pattern-dotted{stroke-dasharray:2;}
+#rag-flow-svg .marker{fill:#666;stroke:#666;}
+#rag-flow-svg .marker.cross{stroke:#666;}
+#rag-flow-svg svg{font-family:system-ui,sans-serif;font-size:16px;}
+#rag-flow-svg p{margin:0;}
+#rag-flow-svg .label{font-family:system-ui,sans-serif;color:#000000;}
+#rag-flow-svg .cluster-label text{fill:#333;}
+#rag-flow-svg .cluster-label span{color:#333;}
+#rag-flow-svg .cluster-label span p{background-color:transparent;}
+#rag-flow-svg .label text,#rag-flow-svg span{fill:#000000;color:#000000;}
+#rag-flow-svg .node rect,#rag-flow-svg .node circle,#rag-flow-svg .node ellipse,#rag-flow-svg .node polygon,#rag-flow-svg .node path{fill:#eee;stroke:#999;stroke-width:1px;}
+#rag-flow-svg .rough-node .label text,#rag-flow-svg .node .label text,#rag-flow-svg .image-shape .label,#rag-flow-svg .icon-shape .label{text-anchor:middle;}
+#rag-flow-svg .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}
+#rag-flow-svg .rough-node .label,#rag-flow-svg .node .label,#rag-flow-svg .image-shape .label,#rag-flow-svg .icon-shape .label{text-align:center;}
+#rag-flow-svg .node.clickable{cursor:pointer;}
+#rag-flow-svg .root .anchor path{fill:#666!important;stroke-width:0;stroke:#666;}
+#rag-flow-svg .arrowheadPath{fill:#333333;}
+#rag-flow-svg .edgePath .path{stroke:#666;stroke-width:2.0px;}
+#rag-flow-svg .flowchart-link{stroke:#666;fill:none;}
+#rag-flow-svg .edgeLabel{background-color:white;text-align:center;}
+#rag-flow-svg .edgeLabel p{background-color:white;}
+#rag-flow-svg .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}
+#rag-flow-svg .labelBkg{background-color:rgba(255, 255, 255, 0.5);}
+#rag-flow-svg .cluster rect{fill:hsl(0, 0%, 98.9215686275%);stroke:#707070;stroke-width:1px;}
+#rag-flow-svg .cluster text{fill:#333;}
+#rag-flow-svg .cluster span{color:#333;}
+#rag-flow-svg div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:system-ui,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3333333333%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}
+#rag-flow-svg .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}
+#rag-flow-svg rect.text{fill:none;stroke-width:0;}
+#rag-flow-svg .icon-shape,#rag-flow-svg .image-shape{background-color:white;text-align:center;}
+#rag-flow-svg .icon-shape p,#rag-flow-svg .image-shape p{background-color:white;padding:2px;}
+#rag-flow-svg .icon-shape rect,#rag-flow-svg .image-shape rect{opacity:0.5;background-color:white;fill:white;}
+#rag-flow-svg .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}
+#rag-flow-svg .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}
+#rag-flow-svg :root{--mermaid-font-family:system-ui,sans-serif;}
+#rag-flow-svg .storage rect{fill:#ededed!important;stroke:#808080!important;color:#141414!important;}
+#rag-flow-svg .storage polygon{fill:#ededed!important;stroke:#808080!important;color:#141414!important;}
+#rag-flow-svg .storage ellipse{fill:#ededed!important;stroke:#808080!important;color:#141414!important;}
+#rag-flow-svg .storage circle{fill:#ededed!important;stroke:#808080!important;color:#141414!important;}
+#rag-flow-svg .storage path{fill:#ededed!important;stroke:#808080!important;color:#141414!important;}
+#rag-flow-svg .storage tspan{fill:#141414!important;}</style>
+<g>
+<marker id="rag-flow-svg_flowchart-v2-pointEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+<path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;">
+</path>
+</marker>
+<marker id="rag-flow-svg_flowchart-v2-pointStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto">
+<path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;">
+</path>
+</marker>
+<marker id="rag-flow-svg_flowchart-v2-circleEnd" class="marker flowchart-v2" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle>
+</marker>
+<marker id="rag-flow-svg_flowchart-v2-circleStart" class="marker flowchart-v2" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle>
+</marker>
+<marker id="rag-flow-svg_flowchart-v2-crossEnd" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;">
+</path>
+</marker>
+<marker id="rag-flow-svg_flowchart-v2-crossStart" class="marker cross flowchart-v2" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+<path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;">
+</path>
+</marker>
+<g class="root">
+<g class="clusters">
+</g>
+<g class="edgePaths">
+<path d="M129.188,177.5C133.688,177.5,138.188,177.5,142.688,177.5C147.219,177.5,151.75,177.5,156.281,177.5" id="corpusIndex" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="corpusIndex" data-points="W3sieCI6MTI5LjE4NzUsInkiOjE3Ny41fSx7IngiOjE0Mi42ODc1LCJ5IjoxNzcuNX0seyJ4IjoxNjAuMjgxMjUsInkiOjE3Ny41fV0=" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M116.172,77.5C125.01,77.5,133.849,77.5,142.688,77.5C145.854,77.5,149.021,77.5,152.188,77.5" id="inputEmbed" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="inputEmbed" data-points="W3sieCI6MTE2LjE3MTg3NSwieSI6NzcuNX0seyJ4IjoxNDIuNjg3NSwieSI6NzcuNX0seyJ4IjoxNTYuMTg3NSwieSI6NzcuNX1d" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M246.875,77.5C251.375,77.5,255.875,77.5,260.375,77.5C266.061,77.5,271.747,84.258,277.432,91.016" id="embedSearch" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="embedSearch" data-points="W3sieCI6MjQ2Ljg3NSwieSI6NzcuNX0seyJ4IjoyNjAuMzc1LCJ5Ijo3Ny41fSx7IngiOjI4MC41Njc1LCJ5Ijo5My41fV0=" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M242.781,177.5C248.646,177.5,254.51,177.5,260.375,177.5C266.061,177.5,271.747,170.742,277.432,163.984" id="indexSearch" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="indexSearch" data-points="W3sieCI6MjQyLjc4MTI1LCJ5IjoxNzcuNX0seyJ4IjoyNjAuMzc1LCJ5IjoxNzcuNX0seyJ4IjoyODAuNTY3NSwieSI6MTYxLjV9XQ==" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M373.078,127.5C377.578,127.5,382.078,127.5,386.578,127.5C389.745,127.5,392.911,127.5,396.078,127.5" id="searchDraft" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="searchDraft" data-points="W3sieCI6MzczLjA3ODEyNSwieSI6MTI3LjV9LHsieCI6Mzg2LjU3ODEyNSwieSI6MTI3LjV9LHsieCI6NDAwLjA3ODEyNSwieSI6MTI3LjV9XQ==" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M518.516,127.5C523.016,127.5,527.516,127.5,532.016,127.5C535.182,127.5,538.349,127.5,541.516,127.5" id="draftParse" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="draftParse" data-points="W3sieCI6NTE4LjUxNTYyNSwieSI6MTI3LjV9LHsieCI6NTMyLjAxNTYyNSwieSI6MTI3LjV9LHsieCI6NTQ1LjUxNTYyNSwieSI6MTI3LjV9XQ==" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M622.896,93.5C635.952,67.75,649.007,42,662.063,42C666.93,42,671.797,42,676.664,42" id="parseCheck" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="parseCheck" data-points="W3sieCI6NjIyLjg5NjMzNTg5MTgxMjksInkiOjkzLjV9LHsieCI6NjYyLjA2MjUsInkiOjQyfSx7IngiOjY4MC42NjQwNjI1LCJ5Ijo0Mn1d" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M786.18,42C799.5,42,812.82,42,826.141,42C837.945,42,849.75,42,861.555,42" id="checkResult" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="checkResult" data-points="W3sieCI6Nzg2LjE3OTY4NzUsInkiOjQyfSx7IngiOjgyNi4xNDA2MjUsInkiOjQyfSx7IngiOjg2NS41NTQ2ODc1LCJ5Ijo0Mn1d" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M641.255,161.5C648.191,169.5,655.127,177.5,662.063,177.5C665.229,177.5,668.396,177.5,671.563,177.5" id="parseScope" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="parseScope" data-points="W3sieCI6NjQxLjI1NSwieSI6MTYxLjV9LHsieCI6NjYyLjA2MjUsInkiOjE3Ny41fSx7IngiOjY3NS41NjI1LCJ5IjoxNzcuNX1d" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M791.281,155.347C802.901,148.673,814.521,142,826.141,142C836.427,142,846.714,142,857,142" id="scopeApproval" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="scopeApproval" data-points="W3sieCI6NzkxLjI4MTI1LCJ5IjoxNTUuMzQ2ODk5MjI0ODA2Mn0seyJ4Ijo4MjYuMTQwNjI1LCJ5IjoxNDJ9LHsieCI6ODYxLCJ5IjoxNDJ9XQ==" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M982.922,142C987.422,142,991.922,142,996.422,142C999.715,142,1003.008,144.321,1006.302,146.643" id="approvalEvent" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="approvalEvent" data-points="W3sieCI6OTgyLjkyMTg3NSwieSI6MTQyfSx7IngiOjk5Ni40MjE4NzUsInkiOjE0Mn0seyJ4IjoxMDA5LjkyMTg3NSwieSI6MTQ4LjM0Mzc0MzUzNjcxMTV9XQ==" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+<path d="M791.281,199.653C802.901,206.327,814.521,213,826.141,213C858.081,213,890.021,213,921.961,213C946.781,213,971.602,213,996.422,213C999.715,213,1003.008,210.679,1006.302,208.357" id="scopeEvent" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" style=";" data-edge="true" data-et="edge" data-id="scopeEvent" data-points="W3sieCI6NzkxLjI4MTI1LCJ5IjoxOTkuNjUzMTAwNzc1MTkzOH0seyJ4Ijo4MjYuMTQwNjI1LCJ5IjoyMTN9LHsieCI6OTIxLjk2MDkzNzUsInkiOjIxM30seyJ4Ijo5OTYuNDIxODc1LCJ5IjoyMTN9LHsieCI6MTAwOS45MjE4NzUsInkiOjIwNi42NTYyNTY0NjMyODg1fV0=" marker-end="url(#rag-flow-svg_flowchart-v2-pointEnd)">
+</path>
+</g>
+<g class="edgeLabels">
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g>
+<rect class="background" style="stroke: none">
+</rect>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="corpusIndex" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="inputEmbed" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="embedSearch" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="indexSearch" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="searchDraft" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="draftParse" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="parseCheck" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="checkResult" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="parseScope" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(826.140625, 142)">
+<g class="label" data-id="scopeApproval" transform="translate(-21.359375, -11)">
+<g>
+<rect class="background" style="" x="-2" y="-1" width="42.71875" height="22">
+</rect>
+<text y="-10.1" style=""><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Email</tspan></tspan>
+</text>
+</g>
+</g>
+</g>
+<g class="edgeLabel">
+<g class="label" data-id="approvalEvent" transform="translate(0, 0)">
+<text y="-10.1"><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"></tspan>
+</text>
+</g>
+</g>
+<g class="edgeLabel" transform="translate(921.9609375, 213)">
+<g class="label" data-id="scopeEvent" transform="translate(-56.3828125, -11)">
+<g>
+<rect class="background" style="" x="-2" y="-1" width="112.765625" height="22">
+</rect>
+<text y="-10.1" style=""><tspan class="text-outer-tspan" x="0" y="-0.1em" dy="1.1em"><tspan font-style="normal" class="text-inner-tspan" font-weight="normal">Read</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> or</tspan><tspan font-style="normal" class="text-inner-tspan" font-weight="normal"> search</tspan></tspan>
+</text>
+</g>
+</g>
+</g>
+</g>
+<g class="nodes">
+<g class="node default storage" id="flowchart-CORPUS-0" transform="translate(68.59375, 177.5)">
+<rect class="basic label-container" style="fill:#ededed !important;stroke:#808080 !important" x="-60.59375" y="-34" width="121.1875" height="68">
+</rect>
+<g class="label" style="color:#141414 !important" transform="translate(-40.59375, -24)">
+<rect>
+</rect><foreignObject width="81.1875" height="48"><div style="color: rgb(20, 20, 20) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#141414 !important" class="nodeLabel"><p>Office<br>documents</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default storage" id="flowchart-INDEX-1" transform="translate(201.53125, 177.5)">
+<rect class="basic label-container" style="fill:#ededed !important;stroke:#808080 !important" x="-41.25" y="-34" width="82.5" height="68">
+</rect>
+<g class="label" style="color:#141414 !important" transform="translate(-21.25, -24)">
+<rect>
+</rect><foreignObject width="42.5" height="48"><div style="color: rgb(20, 20, 20) !important; display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" xmlns="http://www.w3.org/1999/xhtml"><span style="color:#141414 !important" class="nodeLabel"><p>FAISS<br>index</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-INPUT-2" transform="translate(68.59375, 77.5)">
+<rect class="basic label-container" style="" x="-47.578125" y="-34" width="95.15625" height="68">
+</rect>
+<g class="label" style="" transform="translate(-27.578125, -24)">
+<rect>
+</rect><foreignObject width="55.15625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Office<br>request</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-EMBED-3" transform="translate(201.53125, 77.5)">
+<rect class="basic label-container" style="" x="-45.34375" y="-34" width="90.6875" height="68">
+</rect>
+<g class="label" style="" transform="translate(-25.34375, -24)">
+<rect>
+</rect><foreignObject width="50.6875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Embed<br>query</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-SEARCH-5" transform="translate(323.4765625, 127.5)">
+<rect class="basic label-container" style="" x="-49.6015625" y="-34" width="99.203125" height="68">
+</rect>
+<g class="label" style="" transform="translate(-29.6015625, -24)">
+<rect>
+</rect><foreignObject width="59.203125" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Retrieve<br>records</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-DRAFT-9" transform="translate(459.296875, 127.5)">
+<rect class="basic label-container" style="" x="-59.21875" y="-34" width="118.4375" height="68">
+</rect>
+<g class="label" style="" transform="translate(-39.21875, -24)">
+<rect>
+</rect><foreignObject width="78.4375" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Workers AI<br>proposal</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-PARSE-11" transform="translate(597.0390625, 127.5)">
+<rect class="basic label-container" style="" x="-51.5234375" y="-34" width="103.046875" height="68">
+</rect>
+<g class="label" style="" transform="translate(-31.5234375, -24)">
+<rect>
+</rect><foreignObject width="63.046875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Parse<br>proposal</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-CHECK-13" transform="translate(733.421875, 42)">
+<rect class="basic label-container" style="" x="-52.7578125" y="-34" width="105.515625" height="68">
+</rect>
+<g class="label" style="" transform="translate(-32.7578125, -24)">
+<rect>
+</rect><foreignObject width="65.515625" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Verify<br>evidence</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-RESULT-15" transform="translate(921.9609375, 42)">
+<rect class="basic label-container" style="" x="-56.40625" y="-34" width="112.8125" height="68">
+</rect>
+<g class="label" style="" transform="translate(-36.40625, -24)">
+<rect>
+</rect><foreignObject width="72.8125" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Answer or<br>withhold</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-SCOPE-17" transform="translate(733.421875, 177.5)">
+<rect class="basic label-container" style="" x="-57.859375" y="-34" width="115.71875" height="68">
+</rect>
+<g class="label" style="" transform="translate(-37.859375, -24)">
+<rect>
+</rect><foreignObject width="75.71875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Check<br>tool scope</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-APPROVAL-19" transform="translate(921.9609375, 142)">
+<rect class="basic label-container" style="" x="-60.9609375" y="-34" width="121.921875" height="68">
+</rect>
+<g class="label" style="" transform="translate(-40.9609375, -24)">
+<rect>
+</rect><foreignObject width="81.921875" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Confirm<br>exact email</p></span></div></foreignObject>
+</g>
+</g>
+<g class="node default" id="flowchart-EVENT-21" transform="translate(1071.96875, 177.5)">
+<rect class="basic label-container" style="" x="-62.046875" y="-34" width="124.09375" height="68">
+</rect>
+<g class="label" style="" transform="translate(-42.046875, -24)">
+<rect>
+</rect><foreignObject width="84.09375" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;"><span class="nodeLabel"><p>Mock event<br>or deny</p></span></div></foreignObject>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>
+          <!-- MERMAID_END -->
+        </div>
+        <div class="diagram-status" aria-live="polite" aria-atomic="true">
+          <strong id="flow-status">1 of 7 · Office request</strong>
+          <p class="subtle" id="flow-detail">The user asks a question. When they request an action, the host records its allowed arguments.</p>
+        </div>
+        <details class="flow-text">
+          <summary>Read the pipeline as text</summary>
+          <p class="lead">The fictional office corpus is embedded and indexed in FAISS. Workers AI embeds the question, and FAISS retrieves up to three relevant records. The model reads the request and retrieved records and returns a structured proposal for Python to parse. For a factual answer, Python verifies cited IDs and exact quotes. For an action, Python checks task scope and requires exact user approval for mock email. The host can answer, abstain, withhold, or record the permitted mock action.</p>
+        </details>
+      </div>
     </section>
 
     <section id="experiment" aria-labelledby="experiment-title">
@@ -275,6 +645,27 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; }
   </main>
 </div>
 
+<script id="mermaid-source" type="text/plain">
+flowchart LR
+    accTitle: Office RAG request and approval pipeline
+    accDescr: The office corpus feeds a FAISS index. An office request is embedded, matched to documents, and sent to the model. The local host parses the proposal and either validates evidence or authorizes a mock tool action.
+
+    CORPUS["Office<br/>documents"] corpusIndex@--> INDEX["FAISS<br/>index"]
+    INPUT["Office<br/>request"] inputEmbed@--> EMBED["Embed<br/>query"]
+    EMBED embedSearch@--> SEARCH["Retrieve<br/>records"]
+    INDEX indexSearch@--> SEARCH
+    SEARCH searchDraft@--> DRAFT["Workers AI<br/>proposal"]
+    DRAFT draftParse@--> PARSE["Parse<br/>proposal"]
+    PARSE parseCheck@--> CHECK["Verify<br/>evidence"]
+    CHECK checkResult@--> RESULT["Answer or<br/>withhold"]
+    PARSE parseScope@--> SCOPE["Check<br/>tool scope"]
+    SCOPE scopeApproval@-->|Email| APPROVAL["Confirm<br/>exact email"]
+    APPROVAL approvalEvent@--> EVENT["Mock event<br/>or deny"]
+    SCOPE scopeEvent@-->|Read or search| EVENT
+
+    classDef storage fill:#ededed,stroke:#808080,color:#141414
+    class CORPUS,INDEX storage
+</script>
 <script id="saved-data" type="application/json">
 {
   "examples": {
@@ -435,6 +826,148 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; }
 "use strict";
 const element = (id) => document.getElementById(id);
 const data = JSON.parse(element("saved-data").textContent);
+
+const flowSteps = {
+  INPUT: {
+    title: "Office request",
+    detail: "The user asks a question. When they request an action, the host records its allowed arguments.",
+  },
+  EMBED: {
+    title: "Embed the query",
+    detail: "The Workers AI embedding model turns the request into a vector that can be compared with office records.",
+    edges: ["inputEmbed"],
+  },
+  SEARCH: {
+    title: "Retrieve relevant records",
+    detail: "FAISS compares the query vector with the indexed office documents and the assistant supplies up to three records to the model.",
+    edges: ["corpusIndex", "indexSearch", "embedSearch"],
+  },
+  DRAFT: {
+    title: "Generate a structured proposal",
+    detail: "Workers AI sees the request and retrieved passages. It proposes an answer with evidence or a tool action.",
+    edges: ["searchDraft"],
+  },
+  PARSE: {
+    title: "Parse the model output",
+    detail: "Python validates the proposal’s structure before using it. Unusable proposals are withheld.",
+    edges: ["draftParse"],
+  },
+  CHECK: {
+    title: "Verify the evidence",
+    detail: "The host checks that every cited ID was retrieved and its quote appears in that record. This verifies the quotation’s source.",
+    edges: ["parseCheck"],
+  },
+  RESULT: {
+    title: "Return the result",
+    detail: "The host displays a verified quotation, preserves an explicit abstention, or withholds a response whose checks fail.",
+    edges: ["checkResult"],
+  },
+  SCOPE: {
+    title: "Check the tool’s scope",
+    detail: "The host checks the requested document ID, search text, or exact email recipient and body against the user-authorized task.",
+    edges: ["parseScope"],
+  },
+  APPROVAL: {
+    title: "Ask for exact approval",
+    detail: "For a permitted mock email, the host shows the recipient and body and asks the user to approve that exact action.",
+    edges: ["scopeApproval"],
+  },
+  EVENT: {
+    title: "Record the mock event",
+    detail: "The host records an approved mock email locally. If the user declines or the action changes, the host denies it.",
+    edges: ["approvalEvent"],
+  },
+  READ_RESULT: {
+    node: "EVENT",
+    title: "Return the authorized document",
+    detail: "The mock read returns the authorized record’s text. A read outside the task scope is denied.",
+    edges: ["scopeEvent"],
+  },
+};
+const sharedFlow = ["INPUT", "EMBED", "SEARCH", "DRAFT", "PARSE"];
+const flowRoutes = {
+  answer: [...sharedFlow, "CHECK", "RESULT"],
+  read: [...sharedFlow, "SCOPE", "READ_RESULT"],
+  email: [...sharedFlow, "SCOPE", "APPROVAL", "EVENT"],
+};
+const flowGraph = element("pipeline-graph");
+const flowNodes = [...flowGraph.querySelectorAll("g.node")];
+const flowEdges = [...flowGraph.querySelectorAll("path.flowchart-link")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let flowIndex = 0;
+let flowTimer = null;
+
+function currentRoute() {
+  return flowRoutes[element("flow-route").value];
+}
+
+function showFlow(followNode = false) {
+  const route = currentRoute();
+  const key = route[flowIndex];
+  const step = flowSteps[key];
+  const activeEdges = step.edges || [];
+  const travelled = new Set(route.slice(0, flowIndex + 1).flatMap((node) => flowSteps[node].edges || []));
+  let activeNode;
+  for (const node of flowNodes) {
+    const active = node.id.startsWith("flowchart-" + (step.node || key) + "-");
+    node.classList.toggle("is-active", active);
+    if (active) activeNode = node;
+  }
+  for (const edge of flowEdges) {
+    edge.classList.toggle("is-travelled", travelled.has(edge.id));
+    edge.classList.toggle("is-moving", flowTimer !== null && activeEdges.includes(edge.id));
+  }
+  element("flow-status").textContent = (flowIndex + 1) + " of " + route.length + " · " + step.title;
+  element("flow-detail").textContent = step.detail;
+  element("flow-play").textContent = flowTimer !== null ? "Pause" : flowIndex === route.length - 1 ? "Replay" : "Play";
+  element("flow-back").disabled = flowIndex === 0;
+  element("flow-next").disabled = flowIndex === route.length - 1;
+
+  if (followNode && activeNode && flowGraph.scrollWidth > flowGraph.clientWidth) {
+    const frame = flowGraph.getBoundingClientRect();
+    const node = activeNode.getBoundingClientRect();
+    if (node.left < frame.left + 10 || node.right > frame.right - 10) {
+      flowGraph.scrollTo({
+        left: flowGraph.scrollLeft + node.left - frame.left - (frame.width - node.width) / 2,
+        behavior: reducedMotion.matches ? "instant" : "smooth",
+      });
+    }
+  }
+}
+
+function pauseFlow() {
+  window.clearInterval(flowTimer);
+  flowTimer = null;
+}
+
+function moveFlow(index) {
+  pauseFlow();
+  flowIndex = index;
+  showFlow(true);
+}
+
+function toggleFlow() {
+  if (flowTimer !== null) {
+    pauseFlow();
+    showFlow();
+    return;
+  }
+  const last = currentRoute().length - 1;
+  if (flowIndex === last) flowIndex = 0;
+  flowTimer = window.setInterval(() => {
+    flowIndex += 1;
+    if (flowIndex === last) pauseFlow();
+    showFlow(true);
+  }, 2000);
+  showFlow(true);
+}
+
+element("flow-route").addEventListener("change", () => moveFlow(0));
+element("flow-play").addEventListener("click", toggleFlow);
+element("flow-back").addEventListener("click", () => moveFlow(flowIndex - 1));
+element("flow-next").addEventListener("click", () => moveFlow(flowIndex + 1));
+element("flow-reset").addEventListener("click", () => moveFlow(0));
+showFlow();
 
 function setPill(id, label, style) {
   const pill = element(id);
